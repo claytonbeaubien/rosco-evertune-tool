@@ -98,7 +98,12 @@ details.fold[open]>summary{margin-bottom:10px}
 .v.rec{border-color:var(--accent);background:var(--accent-soft);grid-column:1/-1}
 .v.rec p{font-size:15px}
 .v.rec .alt{margin-top:6px;font-size:13px;color:var(--mute)}
-.drawing{overflow-x:auto}
+.drawing{overflow-x:auto;--draw:var(--panel)}
+#printMsg{display:none;margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid var(--bad);background:var(--bad-soft);color:var(--ink);font-size:13px}
+#printMsg.on{display:block}
+table.seq tr.phase td{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:14px;border-bottom:1px solid var(--accent)}
+table.seq td.top{color:var(--mute);font-size:11px}
+table.seq td.set{font-weight:700;font-size:15px;color:var(--ink)}
 svg{display:block;width:100%;max-width:100%;height:auto;font-family:var(--mono)}
 .verdicts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .v{border-left:4px solid var(--line);padding:10px 12px;border-radius:0 4px 4px 0;background:var(--bg)}
@@ -142,7 +147,7 @@ input.done{width:18px;height:18px;accent-color:var(--accent)}
 :root[data-theme="light"] tbody tr:nth-child(odd) td{background:#fafafa}
 :root[data-theme="light"] tbody tr:nth-child(even) td{background:#fff}
 :root[data-theme="light"] .tier.et,:root[data-theme="light"] .tier.rg{color:var(--accent-text);border-color:var(--accent-text)}
-:root[data-theme="light"] .drawing{background:#fff;border-radius:8px}
+:root[data-theme="light"] .drawing{background:#fff;border-radius:8px;--draw:#fff}
 :root[data-theme="light"] svg text[fill="var(--accent)"],:root[data-theme="light"] svg text[fill="var(--riser)"]{fill:var(--accent-text)}
 /* theme switch */
 #theme{display:inline-flex;align-items:center;gap:6px}
@@ -184,17 +189,29 @@ select{font-family:var(--sans)}
   body{padding:0;font-size:11px;background:#fff}
   .wrap{display:none!important}
   #sheet{display:block}}
-.sh{color:#111;font-family:var(--sans)}
+.sh{color:#111;font-family:var(--sans);--draw:#fff}
+.sh .pgbreak{break-before:page;padding-top:1px}
+.sh .mini{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #111;padding-bottom:5px;font-size:12px}
+.sh .mini b{font-size:15px}
+.sh table.rt td{font-size:11.5px;padding:3.5px 6px}
+.sh table.rt col.c0{width:5%}.sh table.rt col.c1{width:4%}.sh table.rt col.c2{width:46%}.sh table.rt col.c3{width:16%}.sh table.rt col.c4{width:29%}
+.sh table.rt td.set{font-family:var(--mono);font-size:17px;font-weight:800;text-align:right;white-space:nowrap;color:#000}
+.sh table.rt td.nt{font-size:9.5px;color:#444}
+.sh table.rt tr.cut td{background:#f1f1f1}
+.sh table.grid td,.sh table.grid th{border:1px solid #777;text-align:center;font-size:10px;padding:3px 3px;height:6.5mm}
+.sh table.grid td:first-child,.sh table.grid th:first-child{text-align:left;width:38%}
+.sh .fine{font-size:9.5px;color:#444;margin:4px 0 0}
 .sh .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #111;padding-bottom:8px}
 .sh .brand{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#444}
 .sh h1{font-size:20px;margin:2px 0}
-.sh .top img{width:34mm;height:auto;border-radius:3px}
+.sh .top img{width:22mm;height:auto;border-radius:3px}
 .sh h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#111;margin:12px 0 4px;border-bottom:1px solid #999;padding-bottom:2px}
 .sh table{width:100%;border-collapse:collapse}
 .sh td,.sh th{font-size:11px;padding:3px 6px;border-bottom:1px solid #ccc;text-align:left;vertical-align:top}
 .sh th{font-size:9px;color:#444}
 .sh td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
-.sh .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 16px;font-size:11px}
+.sh .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 14px;font-size:11px}
+.sh .parts{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:11px}.sh .parts div{border-bottom:1px solid #ddd;padding:2px 0}.sh .parts span.k{color:#444;display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em}
 .sh .kv div{border-bottom:1px solid #ddd;padding:2px 0}
 .sh .kv span{color:#444;display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em}
 .sh .big{font-family:var(--mono);font-size:14px;font-weight:600}
@@ -205,9 +222,10 @@ select{font-family:var(--sans)}
 .sh .flag-bad{color:#b3261e}.sh .flag-warn{color:#8a5a00}
 .sh .pg2{break-inside:avoid}
 .sh table.sq{table-layout:fixed}.sh table.sq td{padding:2px 5px;font-size:10px}
-.sh table.sq col.c0{width:5%}.sh table.sq col.c1{width:4%}.sh table.sq col.c2{width:41%}.sh table.sq col.c3{width:13%}.sh table.sq col.c4{width:12%}.sh table.sq col.c5{width:25%}
+.sh table.sq col.c0{width:5%}.sh table.sq col.c1{width:4%}.sh table.sq col.c2{width:58%}.sh table.sq col.c5{width:33%}
 .sh .sq tr{break-inside:avoid}
-.sh svg{max-height:150mm}
+.sh svg{max-height:66mm;display:block;margin:0 auto}
+.sh .sec{break-inside:avoid}
 .sh .lines div{border-bottom:1px solid #999;height:9mm}
 .tier{font-family:var(--mono);font-size:11px;padding:1px 5px;border-radius:3px;border:1px solid var(--line);color:var(--mute);vertical-align:middle}
 .tier.et{border-color:var(--ok);color:var(--ok)}
@@ -225,7 +243,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <div class="wrap">
 <header>
   <h1><span>Rosco</span> EverTune Routing Tool</h1>
-  <span class="eyebrow">Rosco Guitars · v0.2 · mm</span>
+  <span class="eyebrow">Rosco Guitars · v0.3 · mm</span>
   <span class="hbtns"><button type="button" class="auto" id="theme" aria-label="Switch light or dark"></button><button type="button" class="auto" id="reset">Reset to recommended</button><button type="button" class="auto solid" id="save" style="display:none">Save to job</button><button type="button" class="auto solid" id="print">Print bench sheet</button></span>
 </header>
 
@@ -238,6 +256,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
   <span class="hint" id="jobmsg" role="status" style="grid-column:1/-1;display:none"></span>
 </section>
 
+<div id="printMsg" role="alert"></div>
 <section class="steps">
   <div class="step s1">
     <h2><i>1</i> Measure the guitar <span class="sub">Before the old bridge comes off. Original body top is the datum.</span></h2>
@@ -271,12 +290,18 @@ footer ul{margin:6px 0 0;padding-left:18px}
         <label id="bzWrap"><b>Scale length to pickup bezel</b>
           <div class="row"><input type="number" id="bz" step="0.1" min="0" max="80" placeholder="measure"><span class="unit">mm</span></div>
           <span class="hint">To the back edge of the bezel. 14 or less is G, over 14 is G Long.</span></label>
-        <label id="pkWrap"><b>Scale line to bridge pickup</b>
+        <label id="pkWrap" class="req"><b>Scale line to bridge pickup</b>
           <div class="row"><input type="number" id="pk" step="0.1" min="0" max="80" placeholder="measure"><span class="unit">mm</span></div>
           <span class="hint">To the bridge-side edge of the pickup body, not the ring. 23.3 minimum, 24.3 clears everything.</span></label>
-        <label id="pdWrap"><b>Pickup depth below the body top</b>
-          <div class="row"><input type="number" id="pd" step="0.1" min="0" max="40" placeholder="measure"><span class="unit">mm</span></div>
-          <span class="hint">Bottom of the pickup at its bridge-side edge, at playing height. Under 11 always clears.</span></label>
+        <label id="ptWrap"><b>Bridge pickup</b>
+          <select id="pt"></select>
+          <span class="hint" id="ptHint"></span></label>
+        <label id="phWrap"><b>Pickup height</b>
+          <div class="row"><input type="number" id="ph" step="0.1" min="5" max="40"><span class="unit">mm</span></div>
+          <span class="hint">Top face to the bottom of the body, legs not counted. Type a number to make it your own.</span></label>
+        <label id="paWrap" class="req"><b>Pickup top above the body</b>
+          <div class="row"><input type="number" id="pa" step="0.1" min="-5" max="20" placeholder="measure"><span class="unit">mm</span></div>
+          <span class="hint" id="paHint">Body top to the top face of the pickup, before it comes out.</span></label>
         <label><b>Finish</b>
           <select id="finish"><option value="black" selected>Black</option><option value="antique_black">Antique Black</option><option value="black_nickel">Black Nickel</option><option value="brushed_nickel">Brushed Nickel</option><option value="chrome">Chrome</option><option value="gold">Gold</option><option value="nickel">Nickel</option></select></label>
         <label id="handWrap"><b>Handed</b>
@@ -312,7 +337,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <details class="panel fold">
   <summary><h2 id="seqTitle">Install sequence</h2><span class="hint">router settings and checklist, also on the bench sheet</span></summary>
   <div style="overflow-x:auto"><table class="seq">
-    <thead><tr><th>Done</th><th>#</th><th>Template / step</th><th class="n">From top</th><th class="n">Router setting</th><th>Note</th></tr></thead>
+    <thead><tr><th>Done</th><th>#</th><th>Step</th><th class="n">Router setting</th><th class="n">From top</th><th>Note</th></tr></thead>
     <tbody id="depths"></tbody>
   </table></div>
   <p class="hint" style="margin:10px 0 0" id="seqFoot"></p>
@@ -328,7 +353,8 @@ footer ul{margin:6px 0 0;padding-left:18px}
     <li><span class="tier rg">RG</span> Top riser shifts the whole F window up by its height, and adds to every backside depth. Max 6 mm measured at the scale line; above that the bridge fouls the bridge pickup, and F + 6 is the G window anyway. 3-sided, front open (Zendesk 22417).</li>
     <li><span class="tier rg">RG</span> Back of the body: route the footplate's own thickness (2 mm assumed, confirm) so it sits flush. The footplate may sit up to 1 mm off its design position, so the recess is pulled back toward design only when it has to be. Whatever stands proud of the back face is the back cover riser, rounded up to 0.5. If even zero recess leaves the footplate over 1 mm high, shim it back to design and the riser grows by the shim. The riser counts in the candidacy stack. Over 6 mm gets bulky and needs client approval.</li>
     <li><span class="tier et">ET</span> T, G and G Long are 6-string only; 7 and 8 strings are F7 and F8. G standard is made to come right to the bridge pickup bezel of a standard Les Paul: full scale length point to the back edge of the bezel 0.55" (14 mm) or less is G standard, longer is G Long, whose plate stretches to the pickup so there is no gap. EverTune, G model long versus G model standard.</li>
-    <li><span class="tier rg">RG</span> Bridge pickup clearance on F, F7 and F8 (Rosco bench, 2026-11-26; EverTune publishes nothing here). The modules run forward under the bridge pickup and a raised notch on each one moves with the intonation. Scale line to the pickup body edge: 23.3 mm minimum (13 from the faceplate front, the factory PRS number), 24.3 clears the notch with a saddle run fully forward. Past the notch the module sits 18 mm below the body top at best (low action, saddle back) and 11 at worst (high action, saddle forward), so a pickup under 11 deep always clears and one over 18 never does. The notch itself sits 11 (low action) to 7 (high) below the top.</li>
+    <li><span class="tier rg">RG</span> Bridge pickup clearance on F, F7 and F8 (Rosco bench, 2026-11-26; EverTune publishes nothing here). The modules run forward under the bridge pickup and a raised notch on each one moves with the intonation. Scale line to the pickup body edge: 23.3 mm minimum (13 from the faceplate front, the factory PRS number), 24.3 clears the notch with a saddle run fully forward. Past the notch the module sits 18 mm below the body top at best (low action, saddle back) and 11 at worst (high action, saddle forward), so a pickup under 11 deep always clears and one over 18 never does. The notch itself sits 11 (low action) to 7 (high) below the top. Depth below the top = pickup height minus how far its top face stands above the body. Pickup heights in the list are starting points, check with calipers: passive humbuckers about 14 to 16 (Bare Knuckle and Seymour Duncan drawings less the legs, which sit outboard of the modules), Fishman Fluence Modern 19 (Rosco, measured), EMG 81 / 85 / 60 housing 22.9 (0.900", EMG install sheet), EMG 7-string X housing 19.0 (0.750").</li>
+    <li><span class="tier et">ET</span> Final checks are EverTune's own installer tests: every saddle reaches all four corners of its travel, the note one turn up from Zone 1 is within 15 cents of the note one turn down from Zone 3, and open and 12th fret agree on every string. About 3 mm of footplate depth moves the Zone 2 spread 15 to 20 cents. EverTune, Become an Installer.</li>
     <li><span class="tier rg">RG</span> Bridge choice on a 6: F up to a 4.5 mm top riser, G above that. 7 and 8 strings go F7 / F8 with a riser up to 6 mm. T and G take no top riser.</li>
     <li><span class="tier et">ET</span> Saddle pitch 10.4 mm on average, saddles float a little; E to e works out about 52 / 62.4 / 72.8 for 6 / 7 / 8. <span class="tier rg">RG</span> Old bridge narrower than the EverTune (outer strings move out toward the fretboard edges): 2.5 mm total is fine, 2.5 to 4 check the edges, over 4 flagged. Old bridge wider (strings move in, e.g. a vintage Strat at 56.4): 4.5 is fine, 4.5 to 6 check pole alignment, over 6 flagged.</li>
     <li><span class="tier rg">RG</span> Measure string height with one reference string set to a known 12th-fret action, before removing the old bridge. The EverTune saddle at mid-window should reproduce that height.</li>
@@ -348,6 +374,7 @@ const RULES={
   gCross:4.5,                              // RG: 6-string, F + riser up to this riser, G above it
   gLongAt:14, gFront:13.67, glFront:20.16, // ET: full scale length point to the back edge of the bridge pickup bezel, 0.55" (14) or less = G standard (EverTune G long vs standard). Frame fronts ahead of the scale line, ET001 G
   pkMin:23.3, pkClear:24.3, pdClear:11, pdMax:18, notch:[7,11], // RG 2026-11-26: scale line to bridge pickup body edge (F front 10.3 + 13 / + 14); module depth below the body top past the notch, worst / best; notch depth high / low action
+  pkLen:38, pkGap:3,                      // drawing only: humbucker body along the string; pickup top assumed 3 under the string until measured
   pitch:10.4,                              // ET: saddle pitch, average, saddles float
   spOut:[2.5,4.0],                         // RG: old bridge narrower, outer strings move OUT toward the fretboard edges. Total mm, ok / flag. Clayton OK 2026-10-30
   spIn:[4.5,6.0],                          // RG: old bridge wider, strings move IN (vintage Strat 56.4 lands at +4.4). Pole alignment, not edge risk
@@ -359,6 +386,14 @@ const RULES={
           {k:'BOT 3',d:21.6,note:''},
           {k:'BOT 2 large',d:25.4,note:''},
           {k:'BOT 2 small',d:43.18,note:'Footplate recess'}]
+};
+// Bridge pickups: h = body height in mm, legs not counted (they sit outboard of the modules). Starting points, confirm with calipers.
+const PICKUPS={
+  passive:{name:'Passive humbucker (Seymour Duncan, DiMarzio, Bare Knuckle)',h:16,src:'About 14 to 16 without the legs. 16 used, the deep end.'},
+  fluence:{name:'Fishman Fluence Modern',h:19,src:'19, measured at Rosco. Fishman lists 18.0 on its dimension sheet.'},
+  emg:{name:'EMG 81 / 85 / 60 (active housing)',h:22.9,src:'0.900 in housing, EMG install sheet. The deepest common pickup.'},
+  emg7:{name:'EMG 7-string X (81-7X, 85-7X, 60-7X)',h:19,src:'0.750 in housing, EMG install sheet.'},
+  custom:{name:'Other, measured',h:null,src:'Measure the body of the pickup, top face to bottom.'}
 };
 const $=id=>document.getElementById(id);
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
@@ -417,7 +452,7 @@ function recommend(H,n,bz){
 }
 const opt=id=>$(id).value===''?null:num(id);
 function calc(){
-  const n=parseInt($('strings').value,10), H=num('h'), T=num('t'), act=num('act'), sp=opt('sp'), bz=opt('bz'), pk=opt('pk'), pd=opt('pd');
+  const n=parseInt($('strings').value,10), H=num('h'), T=num('t'), act=num('act'), sp=opt('sp'), bz=opt('bz'), pk=opt('pk'), pt=$('pt').value||'passive', ph=opt('ph'), pa=opt('pa'), pd=ph!=null&&pa!=null?Math.max(0,ph-pa):null;
   if(pick&&!BY_N[n].includes(pick)) pick=null;
   const rec=recommend(H,n,bz), recModel=rec.model==='none'?rec.fallback:rec.model;
   const model=pick||recModel, M=MODELS[model], fam=M.fam;
@@ -443,7 +478,7 @@ function calc(){
   if(unH) errs.h='Not measured yet.'; if(unT) errs.t='Not measured yet.';
   if(B>RULES.rearRiserMax&&!unH&&!unT) errs.b='Over 6 gets bulky on the back. Client approval.';
   if(spC==='bad') errs.sp=`${spd>0?'+':''}${r1(spd)} mm vs the ${M.name} (about ${r1(et)}). Outer strings move ${spd>0?'in':'out'} ${r1(Math.abs(spd)/2)} per side, past the ${spL[1]} mm limit. ${spd>0?'Check pole alignment and feel.':'Check where the outer strings land on the fretboard edges.'}`;
-  return {n,H,T,act,sp,bz,pk,pd,spL,finish:$('finish').value,hand:$('hand').value,job:$('job').value.trim(),client:$('client').value.trim(),guitar:$('guitar').value.trim(),oldb:$('oldb').value.trim(),model,M,fam,tele:!!M.tele,R,B,eff,rAutoVal,
+  return {n,H,T,act,sp,bz,pk,pd,pt,ph,pa,spL,finish:$('finish').value,hand:$('hand').value,job:$('job').value.trim(),client:$('client').value.trim(),guitar:$('guitar').value.trim(),oldb:$('oldb').value.trim(),model,M,fam,tele:!!M.tele,R,B,eff,rAutoVal,
     cut:bk.cut,shim:bk.shim,protrusion:bk.prot,rearNeeded:bk.prot>0.05,rearMin:bk.need,gateMin:bk.gate,
     stack,win,mid,errs,rec,recModel,recR,recB,recBk,et,spd,spC,gb};
 }
@@ -494,15 +529,15 @@ function verdicts(s){
   }
   if(s.fam==='F'&&!s.tele){
     const pk=s.pk, pd=s.pd, N=n=>`<span class="num">${r1(n)}</span>`; let c='ok',p;
-    const dTxt=pd==null?' Pickup depth below the body top not measured: under 11 always clears, 11 to 18 depends on the setup, over 18 touches.'
-      :pd<RULES.pdClear?` Pickup ${N(pd)} deep is under 11, clear of the modules at any action and intonation.`
-      :pd<=RULES.pdMax?` Pickup ${N(pd)} deep is in the 11 to 18 band: the module is 18 below the top at best (low action, saddle back) and 11 at worst. Check with the action up and the saddles run forward.`
-      :` Pickup ${N(pd)} deep is over 18, it touches the modules even at low action with the saddles back. Move it toward the neck or fit a shallower pickup.`;
+    const dTxt=pd==null?' Pickup top above the body not measured, so its depth below the top is unknown: under 11 always clears, 11 to 18 depends on the setup, over 18 touches.'
+      :pd<RULES.pdClear?` Pickup sits ${N(pd)} below the top (${N(s.ph)} tall, ${N(s.pa)} above), under 11, clear of the modules at any action and intonation.`
+      :pd<=RULES.pdMax?` Pickup sits ${N(pd)} below the top (${N(s.ph)} tall, ${N(s.pa)} above), in the 11 to 18 band: the module is 18 below the top at best (low action, saddle back) and 11 at worst. Check with the action up and the saddles run forward.`
+      :` Pickup sits ${N(pd)} below the top (${N(s.ph)} tall, ${N(s.pa)} above), over 18: it touches the modules even at low action with the saddles back. Move it toward the neck or fit a shallower pickup.`;
     const dC=pd==null?'warn':pd<RULES.pdClear?'ok':pd<=RULES.pdMax?'warn':'bad';
     if(pk==null){c='warn';p=`Not measured yet. Scale line to the bridge-side edge of the pickup body: 23.3 minimum, 24.3 clears the module notch at any intonation.`+(pd==null?'':dTxt);}
     else if(pk<RULES.pkMin){
       if(pd!=null&&pd<RULES.notch[0]){c='warn';p=`Pickup edge at ${N(pk)} is ${N(RULES.pkMin-pk)} mm inside the 23.3 minimum, over the module notch. At ${N(pd)} deep it stays above the notch (7 below the top at full action), but there is no margin.`;}
-      else{c='bad';p=`Pickup edge at ${N(pk)} is ${N(RULES.pkMin-pk)} mm inside the 23.3 minimum. The module notch sits 11 below the top at low action and 7 at high, and it will bind on the pickup. Move the pickup toward the neck${pd==null?' or measure its depth':''}.`;}
+      else{c='bad';p=`Pickup edge at ${N(pk)} is ${N(RULES.pkMin-pk)} mm inside the 23.3 minimum. The module notch sits 11 below the top at low action and 7 at high, and it will bind on the pickup. Move the pickup toward the neck${pd==null?' or measure how far it stands above the body':''}.`;}
     }else{
       c=dC;p=`Pickup edge at ${N(pk)}, ${pk>=RULES.pkClear?'clear of the module notch at any intonation.':`past the 23.3 minimum. A saddle run fully forward puts the notch ${N(RULES.pkClear-pk)} mm under the pickup edge, so keep an eye on the most forward saddle.`}`+dTxt;
     }
@@ -532,55 +567,62 @@ function verdicts(s){
 // Install sequence. F/T from the F&T Template Instructions, G from the G Template Instructions (ET), riser and footplate rules (RG).
 // Router setting = (body + top riser) - depth from top, measured off the original back face.
 function sequence(s){
-  const R=s.R, eff=s.eff, T=s.T, rows=[];
-  const add=(k,a,top='',set='',note='',o={})=>rows.push({k,a,top,set,note,...o});
-  if(s.fam==='F'){
+  const R=s.R, eff=s.eff, T=s.T, rows=[], F=s.fam==='F', pkOn=F&&!s.tele;
+  let phase='prep';
+  const add=(k,a,top='',set='',note='',o={})=>rows.push({ph:phase,k,a,top,set,note,...o});
+  // Before routing (RG bench practice; scale line method from the J270 lesson)
+  add('Measure',`Every measurement in before a part comes off: string height at the reference action, body thickness, spacing, ${pkOn?'scale line to the pickup, pickup top above the body':F?'bridge pickup position':'scale line to the bezel'}`,'','','Play it first: note dead spots, buzz and nut height');
+  add('Strip','Photos of the control cavity and wiring, then strings, pickups, bridge and ferrules out');
+  add('Tape','Low-tack masking tape over the body','','','Tight lines on the front. Back: only where the bits come through');
+  add('Scale line','Card or straightedge from the string break point at the nut to the 12th fret crown. Move that mark to the 12th and transfer the end to the body. Both outer strings, join the marks','','','Never a tape from the spec scale');
+  add('Centreline','Straightedge down both neck edges onto the body, centreline midway. Laser from a centre mark at the nut through the scale line to verify');
+  phase='route';
+  if(F){
     const T2=s.tele?'T TOP 2':'F TOP 2';
-    if(R>0) add('Top riser','Fit the top riser. 3-sided, front open','','',`${r1(R)} mm at the scale line. Depths below include it`);
-    add('TOP 1X','Mount to the top in position','','','Centreline and scale line');
+    if(R>0) add('Top riser','Fit the top riser. 3-sided, front open','','',`${r1(R)} mm at the scale line. Settings below include it`);
+    add('TOP 1X','Mount to the top on the centreline and scale line');
     add('TOP 1','Mount on top of TOP 1X');
-    add('Drill','4 holes through the body, #7 bit (5.11 mm)','through','through');
-    add('Chamfer','Chamfer the thru-holes','','','Takes the finish off the edge');
-    add(T2,'Double-sided tape, two #7 bits in the rear holes as pins');
-    add(T2,'Route the top pocket',`≥ ${r2(25.4+R)}`,`≥ ${r2(25.4+R)} top`,R?`25.4 into the body, through ${r1(R)} of riser first`:'At least 25.4 into the body');
-    if(!s.tele) add('Chamfer','No pickguard only: Dremel the front edge chamfer','','','With a pickguard the 6.35 web can come out instead');
-    add('BOT 1','Mount to the back, aligned on the bits');
-    add('BOT 1','Drill the backplate pilots, 1/16"');
-    add('BOT 1','Chamfer the pilots to 1/8" or more','','','So the finish does not crack');
+    add('Drill','4 holes through the body, #7 bit (5.11 mm)','through','through','Drill press, backing board under the body');
+    add(T2,'Double-sided tape, two #7 bits in the rear holes as pins','','','Score the tape at the template edge');
+    add(T2,'Route the top pocket',`≥ ${r2(25.4+R)}`,`≥ ${r2(25.4+R)}`,(R?`From the riser top, through ${r1(R)} of riser first. `:'From the top. ')+'Forstner out the bulk, 1/2" bit in passes',{cutrow:1});
+    add('BOT 1','Re-tape the back. Mount on the bits, drill the backplate pilots 1/16"','','','F or T hole pattern to suit the backplate');
     add('BOT 2','Space off the back with the two thin templates, on the four 1/16" bits');
     const fNote=s.shim>0?`Shim ${r2(s.shim)} mm, footplate stands ${r2(s.protrusion)} proud, back cover riser ${r1(s.B)}`
-      :s.cut>RULES.footThk+.01?`Design depth, footplate sits 43.18 from the top, below the back face`
+      :s.cut>RULES.footThk+.01?`Design depth, footplate sits below the back face`
       :s.cut>=RULES.footThk?`Footplate's own thickness, sits flush, no riser`
       :s.cut>0?`Limited by the 1 mm tolerance, footplate stands ${r2(s.protrusion)} proud, back cover riser ${r1(s.B)}`
       :`Footplate on the back face, stands ${r2(s.protrusion)} proud, back cover riser ${r1(s.B)}`;
-    add('BOT 2 small','Route the footplate recess',`43.18 (design ${r2(eff-43.18)})`,s.cut>0?r2(s.cut):'no cut',fNote,{warn:s.shim>0});
-    add('BOT 2 large','Route the larger pocket','25.4',r2(eff-25.4));
-    add('BOT 3','Route the pocket','21.6',r2(eff-21.6));
+    add('BOT 2 small','Route the footplate recess','43.18',s.cut>0?r2(s.cut):'no cut',fNote,{warn:s.shim>0,cutrow:1});
+    add('BOT 2 large','Route the larger pocket','25.4',r2(eff-25.4),'',{cutrow:1});
+    add('BOT 3','Route the pocket','21.6',r2(eff-21.6),'',{cutrow:1});
     if(s.tele) add('BOT 4','Skip','6.35','skip','F only, a T skips it',{skip:1});
-    else add('BOT 4','Route the pocket','6.35',r2(eff-6.35),'F only');
-    if(s.shim>0) add('Shim',`Footplate shim, ${r2(s.shim)} mm`,'','','Puts the footplate back at design');
-    add('Install','Bridge in from the top, 4 lugs into the holes');
-    add('Install','Mounting plates (10017) and screws (10031) from below');
-    add('Install','Ground wire under the foot plate (10015), screws (10033)');
-    add('Install',s.B>0?`Back cover riser ${r1(s.B)} mm, then the backplate, 6 screws (10038)`:'Backplate, 6 screws (10038)','','',s.B>0?'Riser goes around the footplate':'');
-    if(s.tele) add('Pickup','Flip the bridge pickup 180 degrees','','','Clears the module nub');
-    else add('Pickup','Bridge pickup in: action up, run each saddle forward, modules must move freely','','',s.pk==null?'Scale line to pickup not measured, 23.3 minimum':`Pickup edge at ${r1(s.pk)}${s.pd==null?'':`, ${r1(s.pd)} deep`}`,{warn:s.pk==null||s.pk<RULES.pkMin||(s.pd!=null&&s.pd>=RULES.pdClear)});
+    else add('BOT 4','Route the pocket','6.35',r2(eff-6.35),'F only',{cutrow:1});
+    add('Ground','Drill from the control cavity to the nearest EverTune mounting hole and run the ground wire','','','Ring terminal under the mounting bolt');
+    if(!s.tele) add('Web','Relieve the web between the pickup and the bridge pocket with the power file: about 2 mm left at the bridge edge, angled back parallel with the modules','','','Skip if the web is gone (pickguard route)');
   }else{
     const thru=T<46, std=T>=53.3;
-    add('G1','1/2" bearing bit: 1/8" relief recess first','3.2','','So the finish does not pop');
-    add('G1','Drill 25/64" about 3/4" deep, drive the threaded inserts','~19');
-    add('G2 + G2X','Forstner out the pocket to about 1-5/8"','~41.3');
-    add('G2 + G2X','Bearing bit on the edges, dress the floor flat','46.0',thru?'through':`${r2(T-46)} floor`,thru?'Body under 46, the pocket goes through':'');
+    add('G1','1/2" bearing bit: 1/8" relief recess first','3.2','3.2','So the finish does not pop',{cutrow:1});
+    add('G1','Drill 25/64" about 3/4" deep, drive the threaded inserts','~19','~19');
+    add('G2 + G2X','Forstner out the pocket to about 1-5/8"','~41.3','~41.3');
+    add('G2 + G2X','Bearing bit on the edges, dress the floor flat','46.0',thru?'through':'46.0 top',thru?'Body under 46, the pocket goes through':`From the top. Leaves a ${r2(T-46)} floor`,{cutrow:1});
     add('Plugs','Cut 1/2" and 1/4" donor plugs, glue, trim flush','','','Old post holes');
     add('G3X','Transfer-punch the pocket corners, drill 3/16" through, mount G3X','through','through');
-    add('G3X','Front guide route','46.0',thru?'through':r2(T-46),'From the back');
-    add('G3X','Rear guide route','through','through','Through the back into the top pocket');
-    add('G4X','Back pocket: Forstner to about 5/8", dress flat','12.7',r2(T-12.7),'From the back. Rosco: route it all out to the main pocket, the back cover covers it');
+    add('G3X','Front guide route','46.0',thru?'through':r2(T-46),'From the back',{cutrow:1});
+    add('G3X','Rear guide route','through','through','Through the back into the top pocket',{cutrow:1});
+    add('G4X','Back pocket: Forstner to about 5/8", dress flat','12.7',r2(T-12.7),'From the back. Rosco: route it all out to the main pocket, the back cover covers it',{cutrow:1});
     if(std) add('G5X','Back cover recess, G2/G2X and G3X/G4X stacked sideways as spacers','not published','','Body 53.3 or more: both back covers recessed');
-    else add('Back','Route-through install: no G5X recess',s.B>0?`riser ${r1(s.B)}`:'','',s.B>0?`Riser plate ${r1(s.B)} mm to the backplate seat (print ${r1(s.B+1.27)} with the 1.27 backplate recess), full F/T backplate in it`:'Under 53.3: a full F/T backplate covers the back',{warn:true});
-    add('Install','Ground wire between faceplate and top. Bridge in on the two bolts');
-    add('Install','Foot plate, back plates');
+    else add('Back','Route-through install: no G5X recess','','',s.B>0?`Riser plate ${r1(s.B)} mm to the backplate seat (print ${r1(s.B+1.27)} with the 1.27 backplate recess), full F/T backplate in it`:'Under 53.3: a full F/T backplate covers the back',{warn:true});
+    add('Ground','Ground wire to the bridge','','','EverTune: between the faceplate and the top');
   }
+  add('Finish','Tape off. Sand, then chamfer the holes and edges');
+  // Assembly and checks. The three tests are EverTune's own installer checks (Become an Installer)
+  phase='check';
+  if(F&&s.shim>0) add('Shim',`Footplate shim, ${r2(s.shim)} mm, under the footplate`,'','','Puts the footplate back at design');
+  if(s.tele) add('Pickup','Flip the bridge pickup 180 degrees','','','Clears the module nub');
+  if(pkOn) add('Pickup','Bridge pickup in: action up, run each saddle forward, modules must move freely','','',s.pk==null?'Scale line to pickup not measured, 23.3 minimum':`Pickup edge at ${r1(s.pk)}${s.pd==null?'':`, ${r1(s.pd)} below the top`}`,{warn:s.pk==null||s.pk<RULES.pkMin||(s.pd!=null&&s.pd>=RULES.pdClear)});
+  add('Range','Strung and tuned, every saddle to all four corners: front and high, front and low, back and high, back and low','','','Stops short = wood, a wire or the pickup bottom in the way');
+  add('Zone 2','Every saddle: down into Zone 1, one turn back up, read the tuner. Up into Zone 3, one turn back down, read it again','','','Within 15 cents. Zone 1 end low = footplate deeper, high = shallower. 3 mm is 15 to 20 cents');
+  add('Intonation','Open and 12th fret agree on every string','','','Proves the scale line');
   return rows;
 }
 function depths(s){
@@ -588,11 +630,12 @@ function depths(s){
   const rows=sequence(s); s.seq=rows;
   $('seqTitle').textContent=s.fam==='F'?`Install sequence, ${s.tele?'T':'F'} templates`:'Install sequence, G templates';
   $('seqFoot').innerHTML=s.fam==='F'
-    ?'Router setting = (body + top riser) minus the depth from the top, set off the original back face. The back cover riser goes on after and never changes a setting. <span class="tier et">ET</span> F&amp;T Template Instructions, <span class="tier rg">RG</span> riser and footplate.'
+    ?'Router setting is the number to set: (body + top riser) minus the depth from the top, off the original back face; the top pocket is set from the top. The back cover riser goes on after and never changes a setting. <span class="tier et">ET</span> F&amp;T Template Instructions, <span class="tier rg">RG</span> riser and footplate.'
     :'<span class="tier et">ET</span> G Template Instructions. EverTune publishes no G routing sheet, so these are the instruction depths: check them against the templates. G5X recess depth is not published.';
+  const PH={prep:'Before routing',route:'Routing',check:'Assembly and checks'};
   $('depths').innerHTML=rows.map((r,i)=>{
-    const id=`done-${s.fam}-${i}`;
-    return `<tr class="${r.skip?'skip':''}${r.warn?' shim':''}"><td>${r.skip?'':`<input type="checkbox" class="done" id="${id}" aria-label="${esc(r.k)} done">`}</td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td class="n">${r.top}</td><td class="n">${r.set}</td><td class="flag">${r.note}</td></tr>`;}).join('');
+    const id=`done-${s.fam}-${i}`, head=i===0||rows[i-1].ph!==r.ph?`<tr class="phase"><td colspan="6">${PH[r.ph]}</td></tr>`:'';
+    return head+`<tr class="${r.skip?'skip':''}${r.warn?' shim':''}"><td>${r.skip?'':`<input type="checkbox" class="done" id="${id}" aria-label="${esc(r.k)} done">`}</td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td class="n set">${r.set}</td><td class="n top">${r.top}</td><td class="flag">${r.note}</td></tr>`;}).join('');
   document.querySelectorAll('#depths .done').forEach(c=>{c.checked=!!was[c.id];c.closest('tr').classList.toggle('isdone',c.checked);c.addEventListener('change',()=>{c.closest('tr').classList.toggle('isdone',c.checked);sheet(lastS,lastV);});});
 }
 
@@ -607,7 +650,7 @@ function sheet(s,vs){
     ['Body at the bridge',`${r1(s.T)} mm`],['Effective body',`${r2(s.eff)} mm`],['Stack',`${r1(s.stack)} mm (over 53)`],
     ['Old bridge',s.oldb||'-'],['Spacing E to e',s.sp==null?'-':`${r1(s.sp)} old, ${r1(s.et)} EverTune`],['Saddle window',`${r1(s.win[0])} to ${r1(s.win[1])} mm`]];
   if(s.fam==='G') kv.push(['Scale to bezel',s.bz==null?'not measured':`${r1(s.bz)} mm`]);
-  if(s.fam==='F'&&!s.tele) kv.push(['Scale to pickup',(s.pk==null?'not measured':`${r1(s.pk)} mm`)+(s.pd==null?'':`, ${r1(s.pd)} deep`)]);
+  if(s.fam==='F'&&!s.tele){kv.push(['Scale to pickup',s.pk==null?'not measured':`${r1(s.pk)} mm`]);kv.push(['Bridge pickup',`${PICKUPS[s.pt].name.split(' (')[0]}, ${s.ph==null?'?':r1(s.ph)} tall`]);kv.push(['Pickup below the top',s.pd==null?'not measured':`${r1(s.pd)} mm (${r1(s.pa)} above)`]);}
   const parts=s.fam==='F'?[
     ['Top riser',s.R?`<span class="big">${r1(s.R)} mm</span> at the scale line. 3-sided, front open.`:'None'],
     ['Footplate recess',s.cut>0?`<span class="big">${r2(s.cut)} mm</span> deep (BOT 2 small)`:'No cut'],
@@ -616,18 +659,25 @@ function sheet(s,vs){
     :[['Top riser','None on a G'],['Back cover',s.T>=RULES.gStd?'Recessed G back covers (G5X). Standard install.':'Route-through: full F/T backplate'],
       ['Back cover riser',s.B>0?`<span class="big">${r1(s.B)} mm</span> to the backplate seat, print ${r1(s.B+1.27)} with the 1.27 backplate recess`:'None']];
   const flags=vs.filter(v=>v.c==='bad'||v.c==='warn');
-  const id=r=>`done-${s.fam}-${s.seq.indexOf(r)}`;
+  const id=r=>`done-${s.fam}-${s.seq.indexOf(r)}`, seq=ph=>s.seq.map((r,i)=>[r,i]).filter(([r])=>r.ph===ph);
   $('sheet').innerHTML=`<div class="sh">
     <div class="top"><div><div class="brand">Rosco Guitars · EverTune bench sheet · ${new Date().toISOString().slice(0,10)}</div>
       <h1>${esc(s.job||'Job ____')}${s.client?' · '+esc(s.client):''}</h1><div>${esc(s.guitar||'')}</div></div>
       ${imgUrl(s)?`<img src="${imgUrl(s)}" alt="">`:''}</div>
     <h2>Guitar and bridge</h2><div class="kv">${kv.map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>
-    <h2>Parts to make</h2><table>${parts.map(([k,v])=>`<tr><td style="width:28%">${k}</td><td>${v}</td></tr>`).join('')}</table>
+    <h2>Parts to make</h2><div class="parts">${parts.map(([k,v])=>`<div><span class="k">${k}</span>${v}</div>`).join('')}</div>
     <h2>Flags</h2>${flags.length?`<ul>${flags.map(v=>`<li class="flag-${v.c}"><b>${plain(v.h)}:</b> ${plain(v.p)}</li>`).join('')}</ul>`:'<p>None.</p>'}
-    <h2>Install sequence</h2><table class="sq"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tr><th></th><th>#</th><th>Template / step</th><th>From top</th><th>Router setting</th><th>Note</th></tr>
-      ${s.seq.map((r,i)=>`<tr class="${r.skip?'skip':''}"><td>${r.skip?'':`<span class="box${done(id(r))?' on':''}"></span>`}</td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td class="n">${r.top}</td><td class="n">${r.set}</td><td>${r.note}</td></tr>`).join('')}</table>
-    <div class="pg2"><h2>Section at the centreline</h2>${$('svg').outerHTML.replace('id="svg"','').replace(/id="(wood|riserhatch)"/g,'id="p-$1"').replace(/url\(#(wood|riserhatch)\)/g,'url(#p-$1)')}
-    <h2>Notes</h2><div class="lines">${'<div></div>'.repeat(8)}</div></div>
+    <h2>Before routing</h2><table class="sq"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c5"></colgroup>
+      ${seq('prep').map(([r,i])=>`<tr><td><span class="box${done(id(r))?' on':''}"></span></td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td>${r.note}</td></tr>`).join('')}</table>
+    <div class="sec"><h2>Section at the centreline</h2>${$('svg').outerHTML.replace('id="svg"','').replace(/id="(wood|riserhatch)"/g,'id="p-$1"').replace(/url\(#(wood|riserhatch)\)/g,'url(#p-$1)')}</div>
+    <div class="pgbreak"><div class="mini"><span><b>${esc(s.job||'Job ____')}</b>${s.client?' · '+esc(s.client):''}${s.guitar?' · '+esc(s.guitar):''}</span><span>${name} · body ${r1(s.T)}${s.R?` + ${r1(s.R)} riser`:''} mm</span></div>
+    <h2>Routing · set the router to the bold number</h2><table class="sq rt"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><tr><th></th><th>#</th><th>Step</th><th style="text-align:right">Router setting, mm</th><th>Note</th></tr>
+      ${seq('route').map(([r,i])=>`<tr class="${r.skip?'skip':''}${r.cutrow?' cut':''}"><td>${r.skip?'':`<span class="box${done(id(r))?' on':''}"></span>`}</td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td class="set">${r.set}</td><td class="nt">${r.note}</td></tr>`).join('')}</table>
+    <h2>Assembly and checks</h2><table class="sq"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c5"></colgroup>
+      ${seq('check').map(([r,i])=>`<tr><td><span class="box${done(id(r))?' on':''}"></span></td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td>${r.note}</td></tr>`).join('')}</table>
+    <table class="grid" style="margin-top:8px"><tr><th>Per saddle, low string first</th>${Array.from({length:s.n},(_,i)=>`<th>${i+1}</th>`).join('')}</tr>
+      ${['Range: all four corners','Zone 2: cents apart (15 max)','Intonation: open = 12th'].map(k=>`<tr><td>${k}</td>${'<td></td>'.repeat(s.n)}</tr>`).join('')}</table>
+    <h2>Notes</h2><div class="lines">${'<div></div>'.repeat(2)}</div></div>
   </div>`;
 }
 
@@ -690,6 +740,22 @@ function draw(s){
     d+=`M${mx(97.79)} ${back} V${clampY(y0+12.7*S)} H${mx(50.8)} V${y0} H${mx(-57.15)} V${clampY(back-2.03*S)} H${mx(-60.33)} V${back} Z `; // ET001G STEP: ceiling 12.7 from 97.79 to 50.8 ahead, top opening 50.8 ahead to 57.15 behind, back cover recess 2.03 to 60.33 behind. Rosco method: the 46.33 floor routed out from the back, back cover over it (EverTune leaves the floor and chisels the undercut from the top)
   }
   g.push(`<path d="${d}" fill="url(#wood)" stroke="var(--wood-line)" stroke-width="1.2" fill-rule="evenodd"/>`);
+  if(m==='F'&&!s.tele){
+    // Bridge pickup route and pickup, always drawn. Edge at pk (24.3 until measured), top pa above the body (3 under the string until measured), bottom ph below that.
+    // The route is cut out of the body properly: walls and floor only where there is wood, open where it breaks into the EverTune cavity (ceiling 6.35 under the web, 21.6 further forward).
+    const meas=s.pk!=null&&s.pa!=null&&s.ph!=null, pk=s.pk==null?RULES.pkClear:s.pk, phh=s.ph==null?PICKUPS.passive.h:s.ph, pa=s.pa==null?Math.max(0,s.H-RULES.pkGap):s.pa, pd=Math.max(0,phh-pa);
+    const uB=pk-1, uN=pk+RULES.pkLen+1, dc=Math.min(Math.max(19,pd+2),T-3);
+    const ceil=u=>{const c=u<=6.4?0:u<19.1?1.8+(u-6.4)*(6.35-1.8)/12.7:u<=60.3?6.35:u<=101.6?21.6:1e9;return Math.max(0,c-R);};
+    const wl='var(--wood-line)', yd=y0+dc*S;
+    g.push(`<rect x="${mx(uN)}" y="${y0-1}" width="${mx(uB)-mx(uN)}" height="${dc*S+1}" fill="var(--draw)"/>`);
+    for(const u of [uB,uN]) line(mx(u),y0,mx(u),y0+Math.min(dc,ceil(u+(u===uB?-.01:.01)))*S,wl,null,1.2);
+    const bp=[uB,19.1,60.3,101.6,uN].filter(u=>u>=uB&&u<=uN).sort((a,b)=>a-b);
+    for(let i=0;i<bp.length-1;i++){const a=bp[i],b=bp[i+1],c=ceil((a+b)/2); if(c>dc) line(mx(a),yd,mx(b),yd,wl,null,1.2); else if(c>0){/* open into the EverTune cavity */}}
+    for(const u of [19.1,60.3,101.6]) if(u>uB&&u<uN){const c1=ceil(u-.01),c2=ceil(u+.01),lo=Math.min(c1,c2),hi=Math.min(Math.max(c1,c2),T); if(hi>dc&&lo<dc) line(mx(u),yd,mx(u),y0+hi*S,wl,null,1.2);}
+    const pc=!meas?'var(--mute)':s.pk<RULES.pkMin||pd>RULES.pdMax?'var(--bad)':pd>=RULES.pdClear||s.pk<RULES.pkClear?'var(--warn)':'var(--ok)';
+    g.push(`<rect x="${mx(pk+RULES.pkLen)}" y="${y0-pa*S}" width="${mx(pk)-mx(pk+RULES.pkLen)}" height="${phh*S}" rx="2" fill="var(--metal)" fill-opacity=".55" stroke="${pc}" stroke-width="1.8" ${meas?'':'stroke-dasharray="5 4"'}/>`);
+    txt((mx(pk)+mx(pk+RULES.pkLen))/2,y0-pa*S-6,meas?`pickup at ${r1(pk)}, ${r1(pd)} below the top`:'bridge pickup, not measured yet',{s:10,a:'middle',c:pc});
+  }
   if($('showmod').checked){drawModule(g,mxf); const ww=RULES.win[m].map(v=>v+(m==='F'?R:0)); drawSaddle(g,mxf,s.H>=ww[0]&&s.H<=ww[1]);}   // saddle behind the faceplate, only the part through the window shows
   txt(mx(uL)+6,back-6,`body ${r1(T)}`,{c:'var(--ink)',s:11});
   // hardware, side elevation. Profiles traced from ET001 F&T and ET001 G Overall Dimensions (2017e01, full scale): u = mm ahead of the scale line, h = mm up from the mounting face.
@@ -750,7 +816,6 @@ function draw(s){
       txt(mx(52),ly,`back cover riser ${r1(s.B)}`,{s:10,c:'var(--riser)'});
       txt(xb,ly,'backplate',{s:10,a:'end'});
     }
-    if(s.shim>0) rect(fpL,back,fpR-fpL,s.shim*S,'var(--riser)','var(--riser-line)',{op:.5});
     rect(fpL,fpTop,fpR-fpL,FTpx,'var(--metal)','var(--metal-line)');
     if(s.B<=0) txt(fpL,fpTop+FTpx+12,fpLabel,{s:10});
     if(s.rearNeeded&&s.B===0) txt(mx(64),back+14,'backplate will not clear the footplate, needs a back cover riser',{s:10,c:'var(--bad)'});
@@ -763,11 +828,6 @@ function draw(s){
       }
       txt(mx(-58.4)-4,y0+14,'through',{s:10,a:'end'});
     }
-    if(!s.tele&&s.pk!=null){   // bridge pickup: edge at pk, bottom pd below the body top. Width 38 and 4 proud of the top are drawing-only (humbucker)
-      const d=s.pd==null?RULES.pdClear:s.pd, pc=s.pk<RULES.pkMin||(s.pd!=null&&s.pd>RULES.pdMax)?'var(--bad)':s.pd==null||s.pd>=RULES.pdClear||s.pk<RULES.pkClear?'var(--warn)':'var(--ok)';
-      const xa=Math.min(mx(s.pk),mx(s.pk+38)), xw=Math.abs(mx(s.pk+38)-mx(s.pk));
-      g.push(`<rect x="${xa}" y="${y0-4*S}" width="${xw}" height="${(d+4)*S}" fill="none" stroke="${pc}" stroke-width="2" ${s.pd==null?'stroke-dasharray="5 4"':''}/>`);
-      txt(xa+xw/2,y0-4*S-5,s.pd==null?`pickup at ${r1(s.pk)}, depth not measured`:`pickup at ${r1(s.pk)}, ${r1(s.pd)} deep`,{s:10,a:'middle',c:pc});}
   }else{
     if(callouts){for(const [dd,k] of [[12.7,'ceiling 12.7']]){line(mx(uL)-4,y0+dd*S,mx(uL)-18,y0+dd*S,'var(--metal-line)');txt(mx(uL)-22,y0+dd*S+4,k,{s:10,a:'end'});}}
     if(s.bz!=null){line(mx(s.bz),y0-30*S,mx(s.bz),y0,'var(--warn)','4 3',1.5);txt(mx(s.bz)-4,y0-30*S+10,'pickup bezel',{s:10,a:'end',c:'var(--warn)'});}
@@ -790,6 +850,14 @@ function draw(s){
   $('svg').innerHTML=g.join('');
 }
 
+// What has to be measured before a bench sheet prints
+function missing(s){
+  const m=[], need=(id,label)=>{if($(id).value==='') m.push([id,label]);};
+  need('h','String height at bridge'); need('t','Body thickness'); need('act','Action at the 12th fret');
+  if(s.fam==='G') need('bz','Scale length to pickup bezel');
+  else if(!s.tele){need('pk','Scale line to bridge pickup'); need('ph','Pickup height'); need('pa','Pickup top above the body');}
+  return m;
+}
 function run(){const s=calc();
   for(const k of ['h','t','r','b','sp']){const e=$(k+'Err');e.textContent=s.errs[k]||'';e.classList.toggle('on',!!s.errs[k]);$(k).classList.toggle('bad',!!s.errs[k]);}
   // bridge list: only what exists for this string count, recommended one marked
@@ -802,7 +870,10 @@ function run(){const s=calc();
   $('modelNote').innerHTML=(s.model===s.recModel?'<span class="recbadge">recommended</span> '
     :`<span class="recbadge pick">your pick</span> Recommended is ${MODELS[s.recModel].name}. <button type="button" class="link" id="backRec">Back to it</button><br>`)+winTxt+(s.n!==6?` G and T are 6-string only.`:'');
   $('bzWrap').style.display=s.fam==='G'?'':'none';
-  $('pkWrap').style.display=$('pdWrap').style.display=s.fam==='F'&&!s.tele?'':'none';
+  const pkOn=s.fam==='F'&&!s.tele; for(const k of ['pkWrap','ptWrap','phWrap','paWrap']) $(k).style.display=pkOn?'':'none';
+  $('ptHint').textContent=PICKUPS[s.pt].src;
+  $('paHint').textContent=s.pd==null?'Body top to the top face of the pickup, before it comes out.':`${r1(s.ph)} tall less ${r1(s.pa)} above = ${r1(s.pd)} mm below the body top.`;
+  if($('printMsg').classList.contains('on')&&!missing(s).length) $('printMsg').classList.remove('on');
   // risers: auto buttons, locked where the bridge takes none
   $('r').disabled=$('rAuto').disabled=!s.M.riser; $('rAuto').setAttribute('aria-pressed',String(rAuto||!s.M.riser));
   $('bAuto').setAttribute('aria-pressed',String(bAuto));
@@ -833,9 +904,15 @@ function paintTheme(){const l=document.documentElement.getAttribute('data-theme'
 $('theme').addEventListener('click',()=>{const n=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('rg-et-theme',n);}catch(e){}paintTheme();run();});
 paintTheme();
 $('modelNote').addEventListener('click',e=>{if(e.target.id==='backRec')reset();});
-['h','act','t','sp','bz','pk','pd','job','client','guitar','oldb'].forEach(id=>$(id).addEventListener('input',run));
+['h','act','t','sp','bz','pk','pa','job','client','guitar','oldb'].forEach(id=>$(id).addEventListener('input',run));
 ['finish','hand','callouts','showmod'].forEach(id=>$(id).addEventListener('change',run));
-$('print').addEventListener('click',()=>{run();window.print();});
+$('pt').innerHTML=Object.entries(PICKUPS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+if(!$('ph').value) $('ph').value=PICKUPS.passive.h;
+$('pt').addEventListener('change',()=>{const v=PICKUPS[$('pt').value];if(v.h!=null)$('ph').value=v.h;else $('ph').focus();run();});
+$('ph').addEventListener('input',()=>{const v=PICKUPS[$('pt').value];if(v.h==null||parseFloat($('ph').value)!==v.h)$('pt').value='custom';run();});
+$('print').addEventListener('click',()=>{run();const m=missing(lastS),pm=$('printMsg');
+  if(m.length){pm.innerHTML=`<b>Not ready for the bench.</b> Measure these first: ${m.map(x=>x[1]).join(', ')}.`;pm.classList.add('on');$(m[0][0]).focus();pm.scrollIntoView({block:'center',behavior:'smooth'});return;}
+  pm.classList.remove('on');window.print();});
 window.addEventListener('beforeprint',run);
 // Airtable job link. The job record's "EverTune Tool URL" button opens the tool with ?job=recXXXX plus the job's fields.
 // Save to job POSTs to the rosco-scale-lookup Worker (/evertune-to-job), which writes the numbers, a plain-text plan and this link onto the Guitar Job.
@@ -855,7 +932,7 @@ function shareUrl(s){
   if(s.client) q.set('cl',s.client); if(s.guitar) q.set('gt',s.guitar); if(s.oldb) q.set('oldb',s.oldb);
   q.set('n',s.n); q.set('h',r1(s.H)); q.set('t',r1(s.T)); q.set('act',r1(s.act));
   if(s.sp!=null) q.set('sp',r1(s.sp)); if(s.fam==='G'&&s.bz!=null) q.set('bz',r1(s.bz));
-  if(s.fam==='F'&&!s.tele){if(s.pk!=null) q.set('pk',r1(s.pk)); if(s.pd!=null) q.set('pd',r1(s.pd));}
+  if(s.fam==='F'&&!s.tele){if(s.pk!=null) q.set('pk',r1(s.pk)); q.set('pt',s.pt); if(s.ph!=null) q.set('ph',r1(s.ph)); if(s.pa!=null) q.set('pa',r1(s.pa));}
   q.set('bm',atModel(s)); q.set('bc',FINISH[s.finish]);
   if(s.M.riser&&!rAuto) q.set('r',r1(s.R)); if(!bAuto) q.set('b',r1(s.B));
   const dn=[];document.querySelectorAll('#depths .done').forEach((c,i)=>{if(c.checked)dn.push(c.id.split('-').pop());});
@@ -871,7 +948,7 @@ function planText(s,vs){
   L.push('');
   L.push('MEASURED');
   L.push(`Strings ${s.n} | String height ${r1(s.H)} mm @ ${r1(s.act)} action | Body ${r1(s.T)} mm`);
-  L.push(`Spacing E-e ${s.sp==null?'not measured':r1(s.sp)+' old, '+r1(s.et)+' EverTune'}${s.fam==='G'?` | Scale to bezel ${s.bz==null?'not measured':r1(s.bz)+' mm'}`:''}${s.fam==='F'&&!s.tele?` | Scale to pickup ${s.pk==null?'not measured':r1(s.pk)+' mm'}${s.pd==null?'':', '+r1(s.pd)+' deep'}`:''}`);
+  L.push(`Spacing E-e ${s.sp==null?'not measured':r1(s.sp)+' old, '+r1(s.et)+' EverTune'}${s.fam==='G'?` | Scale to bezel ${s.bz==null?'not measured':r1(s.bz)+' mm'}`:''}${s.fam==='F'&&!s.tele?` | Scale to pickup ${s.pk==null?'not measured':r1(s.pk)+' mm'}, ${PICKUPS[s.pt].name.split(' (')[0]} ${s.ph==null?'?':r1(s.ph)} tall${s.pd==null?'':', '+r1(s.pd)+' below the top'}`:''}`);
   L.push(`Stack ${r1(s.stack)} mm (needs over 53) | Saddle window ${r1(s.win[0])} to ${r1(s.win[1])} mm off the body top`);
   L.push('');
   L.push('PARTS TO MAKE');
@@ -920,15 +997,17 @@ $('save').addEventListener('click',async()=>{
   }catch(e){jobMsg('Not saved: '+String(e.message||e).slice(0,200).replace(/[.\s]+$/,'')+'. Print the bench sheet as a backup.','bad');}
   btn.disabled=false; btn.textContent='Save to job';
 });
-// Prefill from the URL. Job link: ?job=recXXXX&jn=J253&cl=...&gt=...&n=7&h=11&t=42&act=1.6&sp=64.5&bz=12&bm=G%20(Long)&bc=Black&r=2&b=1.5&dn=0.3
+// Prefill from the URL. Job link: ?job=recXXXX&jn=J253&cl=...&gt=...&n=7&h=11&t=42&act=1.6&sp=64.5&bz=12&pk=24&pt=fluence&ph=19&pa=7&bm=G%20(Long)&bc=Black&r=2&b=1.5&dn=0.3
 // Plain links still work: ?job=J273&client=...&guitar=...&finish=black&hand=left
 let pre={};
 try{const q=new URLSearchParams(location.search), g=k=>q.get(k);
   const jv=(g('job')||'').trim();
   if(/^rec[A-Za-z0-9]{14}$/.test(jv)){JOB_ID=jv;$('job').value=g('jn')||'';}else if(jv) $('job').value=jv;
   if(JOB_ID) for(const k of ['h','t']) if(!q.has(k)||q.get(k)==='') $(k).value='';   // job mode: unmeasured stays blank, no demo numbers saved to a real job
-  for(const [ks,id] of [[['cl','client'],'client'],[['gt','guitar'],'guitar'],[['oldb'],'oldb'],[['h'],'h'],[['t'],'t'],[['act'],'act'],[['sp'],'sp'],[['bz'],'bz'],[['pk'],'pk'],[['pd'],'pd']]){
+  for(const [ks,id] of [[['cl','client'],'client'],[['gt','guitar'],'guitar'],[['oldb'],'oldb'],[['h'],'h'],[['t'],'t'],[['act'],'act'],[['sp'],'sp'],[['bz'],'bz'],[['pk'],'pk'],[['pa'],'pa']]){
     const k=ks.find(k=>q.has(k)&&q.get(k)!=='');if(k) $(id).value=g(k);}
+  if(g('pt')&&PICKUPS[g('pt')]){$('pt').value=g('pt'); if(PICKUPS[g('pt')].h!=null) $('ph').value=PICKUPS[g('pt')].h;}
+  if(g('ph')&&isFinite(parseFloat(g('ph')))) $('ph').value=g('ph');
   const nn=String(parseInt(g('n'),10)); if(['6','7','8'].includes(nn)) $('strings').value=nn;
   const fin=g('finish')&&FINISH[g('finish')]?g('finish'):fromAtColour(g('bc')); if(fin) $('finish').value=fin;
   if(g('hand')==='left') $('hand').value='left';
