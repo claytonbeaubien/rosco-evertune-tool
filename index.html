@@ -51,6 +51,7 @@ button.auto[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
 .fields .req b::after{content:none}
 .step.s1{grid-column:1/-1}
 .fields{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:start}
+#ptWrap{grid-column-start:1} /* pickup type, height and gap share their own row */
 .step h2{flex-wrap:wrap}
 .step h2 .sub{margin:0;font-weight:400;text-transform:none;letter-spacing:0;font-size:12px}
 .bcols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(150px,250px);align-items:start}
