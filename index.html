@@ -290,8 +290,8 @@ footer ul{margin:6px 0 0;padding-left:18px}
     <label><b>Action at the 12th fret</b>
       <div class="row"><input type="number" id="act" step="0.1" min="0.5" max="4" value="1.6"><span class="unit">mm</span></div>
       <span class="hint">1/16" is 1.6.</span></label>
-    <label><b>String spacing, E to e</b>
-      <div class="row"><input type="number" id="sp" step="0.1" min="30" max="100" placeholder="optional"><span class="unit">mm</span></div>
+    <label class="req"><b>String spacing, E to e</b>
+      <div class="row"><input type="number" id="sp" step="0.1" min="30" max="100" placeholder="52"><span class="unit">mm</span></div>
       <span class="err" id="spErr"></span>
       <span class="hint" id="spHint"></span></label>
         <label id="bzWrap"><b>Scale length to pickup bezel</b>
@@ -866,7 +866,7 @@ function draw(s){
 // What has to be measured before a bench sheet prints
 function missing(s){
   const m=[], need=(id,label)=>{if($(id).value==='') m.push([id,label]);};
-  need('h','String height at bridge'); need('t','Body thickness'); need('act','Action at the 12th fret');
+  need('h','String height at bridge'); need('t','Body thickness'); need('act','Action at the 12th fret'); need('sp','String spacing, E to e');
   if(s.fam==='G') need('bz','Scale length to pickup bezel');
   else if(!s.tele){need('pk','Scale line to bridge pickup'); need('ph','Pickup height');}
   return m;
@@ -893,7 +893,7 @@ function run(){const s=calc();
   $('rHint').textContent=s.M.riser?'Only what stands proud of the body top. Max 6.':s.tele?'Not used on a T, the plate wraps the bridge pickup.':'Not used on a G for now.';
   $('bHint').textContent=s.fam==='F'?'How far the footplate stands proud of the back. Over 6 needs client OK.':'G under 53.3 (2.1"): riser plate builds the back up to 53.3, full backplate in a 1.27 recess.';
   // spacing hint, flagged as soon as it is typed
-  const sh=$('spHint');
+  const sh=$('spHint'); $('sp').placeholder=r1(s.et);
   if(s.sp==null){sh.className='hint';sh.textContent=`Old bridge, centre to centre. The ${s.M.name} is about ${r1(s.et)}.`;}
   else{sh.className='hint '+s.spC;sh.textContent=s.spC==='bad'?'':`${s.spd>0?'+':''}${r1(s.spd)} mm vs the ${s.M.name} (about ${r1(s.et)}), ${r1(Math.abs(s.spd)/2)} per side. ${s.spC==='ok'?'Inside the range.':'Edge of the range, check the outer strings on the neck.'}`;}
   $('handWrap').style.display=s.tele?'':'none';
