@@ -63,6 +63,7 @@ button.auto[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
 .req input{border-color:var(--accent);border-width:2px}
 input:invalid,input.bad{border-color:var(--bad)!important;background:var(--bad-soft)}
 .err{font-size:12px;color:var(--bad);font-weight:500;display:none}
+input::placeholder{color:var(--mute);opacity:.5;font-style:italic}
 .err.on{display:block}
 .unit{font-family:var(--mono);font-size:12px;color:var(--mute)}
 h1 span{color:var(--accent)}
@@ -258,18 +259,33 @@ footer ul{margin:6px 0 0;padding-left:18px}
 
 <div id="printMsg" role="alert"></div>
 <section class="steps">
-  <div class="step s1">
-    <h2><i>1</i> Measure the guitar <span class="sub">Before the old bridge comes off. Original body top is the datum.</span></h2>
+  <div class="step s1" id="step2">
+    <h2><i>1</i> EverTune bridge <span class="sub">The recommended one is marked once the guitar is measured. Pick another and the risers resize.</span></h2>
+    <div class="bcols">
+      <div class="fields">
+        <label><b>Strings</b>
+          <select id="strings"><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option></select>
+          <span class="hint">T and G are 6-string only.</span></label>
+        <label><b>Bridge</b>
+          <select id="model"></select></label>
+        <label><b>Finish</b>
+          <select id="finish"><option value="black" selected>Black</option><option value="antique_black">Antique Black</option><option value="black_nickel">Black Nickel</option><option value="brushed_nickel">Brushed Nickel</option><option value="chrome">Chrome</option><option value="gold">Gold</option><option value="nickel">Nickel</option></select></label>
+        <label id="handWrap"><b>Handed</b>
+          <select id="hand"><option value="right" selected>Right-handed</option><option value="left">Left-handed</option></select></label>
+        <div class="hint" id="modelNote" style="grid-column:1/-1"></div>
+      </div>
+      <figure class="bridgepic"><div class="tile" id="btile"><img id="bimg" alt="" width="1200" height="1200" decoding="async"></div><figcaption id="bcap"></figcaption></figure>
+    </div>
+  </div>
+  <div class="step">
+    <h2><i>2</i> Measure the guitar <span class="sub">Before anything comes off. Original body top is the datum.</span></h2>
     <div class="fields">
-    <label><b>Strings</b>
-      <select id="strings"><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option></select>
-      <span class="hint">T and G are 6-string only.</span></label>
     <label class="req"><b>String height at bridge</b>
-      <div class="row"><input type="number" id="h" step="0.1" min="5" max="19.5" placeholder="11" required><span class="unit">mm</span></div>
+      <div class="row"><input type="number" id="h" step="0.1" min="5" max="19.5" placeholder="11"><span class="unit">mm</span></div>
       <span class="err" id="hErr"></span>
       <span class="hint">Body top to string underside at the scale line, at the action set here.</span></label>
     <label class="req"><b>Body thickness</b>
-      <div class="row"><input type="number" id="t" step="0.1" min="30" max="70" placeholder="45" required><span class="unit">mm</span></div>
+      <div class="row"><input type="number" id="t" step="0.1" min="30" max="70" placeholder="45"><span class="unit">mm</span></div>
       <span class="err" id="tErr"></span></label>
     <label><b>Action at the 12th fret</b>
       <div class="row"><input type="number" id="act" step="0.1" min="0.5" max="4" value="1.6"><span class="unit">mm</span></div>
@@ -278,20 +294,11 @@ footer ul{margin:6px 0 0;padding-left:18px}
       <div class="row"><input type="number" id="sp" step="0.1" min="30" max="100" placeholder="optional"><span class="unit">mm</span></div>
       <span class="err" id="spErr"></span>
       <span class="hint" id="spHint"></span></label>
-    </div>
-  </div>
-  <div class="step" id="step2">
-    <h2><i>2</i> Bridge <span class="sub">Pick another and the risers resize.</span></h2>
-    <div class="bcols">
-      <div class="bsel">
-        <label><b>Bridge</b>
-          <select id="model"></select></label>
-        <div class="hint" id="modelNote"></div>
         <label id="bzWrap"><b>Scale length to pickup bezel</b>
-          <div class="row"><input type="number" id="bz" step="0.1" min="0" max="80" placeholder="measure"><span class="unit">mm</span></div>
+          <div class="row"><input type="number" id="bz" step="0.1" min="0" max="80" placeholder="14"><span class="unit">mm</span></div>
           <span class="hint">To the back edge of the bezel. 14 or less is G, over 14 is G Long.</span></label>
         <label id="pkWrap" class="req"><b>Scale line to bridge pickup</b>
-          <div class="row"><input type="number" id="pk" step="0.1" min="0" max="80" placeholder="measure"><span class="unit">mm</span></div>
+          <div class="row"><input type="number" id="pk" step="0.1" min="0" max="80" placeholder="24"><span class="unit">mm</span></div>
           <span class="hint">To the bridge-side edge of the pickup body, not the ring. 23.3 minimum, 24.3 clears everything.</span></label>
         <label id="ptWrap"><b>Bridge pickup</b>
           <select id="pt"></select>
@@ -302,16 +309,10 @@ footer ul{margin:6px 0 0;padding-left:18px}
         <label id="pgWrap"><b>Pickup to string gap</b>
           <div class="row"><input type="number" id="pg" step="0.5" min="0.5" max="10" value="3"><span class="unit">mm</span></div>
           <span class="hint" id="pgHint"></span></label>
-        <label><b>Finish</b>
-          <select id="finish"><option value="black" selected>Black</option><option value="antique_black">Antique Black</option><option value="black_nickel">Black Nickel</option><option value="brushed_nickel">Brushed Nickel</option><option value="chrome">Chrome</option><option value="gold">Gold</option><option value="nickel">Nickel</option></select></label>
-        <label id="handWrap"><b>Handed</b>
-          <select id="hand"><option value="right" selected>Right-handed</option><option value="left">Left-handed</option></select></label>
-      </div>
-      <figure class="bridgepic"><div class="tile" id="btile"><img id="bimg" alt="" width="1200" height="1200" decoding="async"></div><figcaption id="bcap"></figcaption></figure>
     </div>
   </div>
   <div class="step" id="step3">
-    <h2><i>3</i> Risers <span class="sub">Sized automatically. Type to override, auto puts it back.</span></h2>
+    <h2><i>3</i> Risers <span class="sub">Sized automatically, only when needed. Type to override.</span></h2>
     <label><b>Top riser, at the scale line</b>
       <div class="row"><input type="number" id="r" step="0.5" min="0" max="6" value="0"><span class="unit">mm</span><button type="button" class="auto" id="rAuto" aria-pressed="true">auto</button></div>
       <span class="err" id="rErr"></span>
@@ -355,6 +356,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
     <li><span class="tier et">ET</span> T, G and G Long are 6-string only; 7 and 8 strings are F7 and F8. G standard is made to come right to the bridge pickup bezel of a standard Les Paul: full scale length point to the back edge of the bezel 0.55" (14 mm) or less is G standard, longer is G Long, whose plate stretches to the pickup so there is no gap. EverTune, G model long versus G model standard.</li>
     <li><span class="tier rg">RG</span> Bridge pickup clearance on F, F7 and F8 (Rosco bench, 2026-11-26; EverTune publishes nothing here). The modules run forward under the bridge pickup and a raised notch on each one moves with the intonation. Scale line to the pickup body edge: 23.3 mm minimum (13 from the faceplate front, the factory PRS number), 24.3 clears the notch with a saddle run fully forward. Past the notch the module sits 18 mm below the body top at best (low action, saddle back) and 11 at worst (high action, saddle forward), so a pickup under 11 deep always clears and one over 18 never does. The notch itself sits 11 (low action) to 7 (high) below the top. The pickup follows the string: its top sits the chosen gap under it (usually 1 to 4 mm, up to 5 or 6 for some clients, never under 1). With the string at the F floor of 8.9 and the saddle forward, there is 23.9 mm from the string down to the module at 23.3 from the scale line, so pickup height plus gap has to stay under that; the room grows about 0.23 mm for every mm the pickup moves toward the neck (derived from the two module depths, confirm on the bench). Pickup heights in the list are starting points, check with calipers: passive humbuckers about 14 to 16 (Bare Knuckle and Seymour Duncan drawings less the legs, which sit outboard of the modules), Fishman Fluence Modern 19 (Rosco, measured), EMG 81 / 85 / 60 housing 22.9 (0.900", EMG install sheet), EMG 7-string X housing 19.0 (0.750").</li>
     <li><span class="tier et">ET</span> Final checks are EverTune's own installer tests: every saddle reaches all four corners of its travel, the note one turn up from Zone 1 is within 15 cents of the note one turn down from Zone 3, and open and 12th fret agree on every string. About 3 mm of footplate depth moves the Zone 2 spread 15 to 20 cents. EverTune, Become an Installer.</li>
+    <li><span class="tier rg">RG</span> No top riser unless it is needed: up to 12.5 mm string height the saddle still has 1 mm of upward travel, so the F goes straight on the body. Over 12.5 the riser is sized to centre the window.</li>
     <li><span class="tier rg">RG</span> Bridge choice on a 6: F up to a 4.5 mm top riser, G above that. 7 and 8 strings go F7 / F8 with a riser up to 6 mm. T and G take no top riser.</li>
     <li><span class="tier et">ET</span> Saddle pitch 10.4 mm on average, saddles float a little; E to e works out about 52 / 62.4 / 72.8 for 6 / 7 / 8. <span class="tier rg">RG</span> Old bridge narrower than the EverTune (outer strings move out toward the fretboard edges): 2.5 mm total is fine, 2.5 to 4 check the edges, over 4 flagged. Old bridge wider (strings move in, e.g. a vintage Strat at 56.4): 4.5 is fine, 4.5 to 6 check pole alignment, over 6 flagged.</li>
     <li><span class="tier rg">RG</span> Measure string height with one reference string set to a known 12th-fret action, before removing the old bridge. The EverTune saddle at mid-window should reproduce that height.</li>
@@ -370,7 +372,8 @@ const RULES={
   gateStack:53, fThreshold:13,
   win:{F:[8.9,13.5],G:[14.5,19.2]},
   fMinBody:44.45, footFloor:1.27, footTol:1.0, footThk:1.0, // footplate thickness, measured 1 mm, Clayton confirmed 2026-10-30
-  topRiserMax:6, topRiserWarn:5, rearRiserMax:6, hMax:19.5, fMid:11.2,
+  topRiserMax:6, topRiserWarn:5, rearRiserMax:6, hMax:19.5, fMid:11.2, riserFree:12.5,   // RG (Clayton 2026-11-30): no top riser unless it is needed. Up to 12.5 the string is still 1 mm under the F ceiling, so no riser
+ 
   gCross:4.5,                              // RG: 6-string, F + riser up to this riser, G above it
   gLongAt:14, gFront:13.67, glFront:20.16, // ET: full scale length point to the back edge of the bridge pickup bezel, 0.55" (14) or less = G standard (EverTune G long vs standard). Frame fronts ahead of the scale line, ET001 G
   pkMin:23.3, pkClear:24.3, pdClear:11, pdMax:18, notch:[7,11], // RG 2026-11-26: scale line to bridge pickup body edge (F front 10.3 + 13 / + 14); module depth below the body top past the notch, worst / best; notch depth high / low action
@@ -418,7 +421,7 @@ const imgUrl=s=>{const id=IMG[imgStem(s)+'_'+s.finish];return id?`https://storag
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let pick=null, rAuto=true, bAuto=true;   // pick = bridge the user chose over the recommendation; null follows it
 const fOf=n=>n===6?'F6':'F'+n;
-const autoTop=(model,H)=>MODELS[model].riser?clamp(half(H-RULES.fMid),0,RULES.topRiserMax):0;  // riser that centres the F window on the string
+const autoTop=(model,H)=>MODELS[model].riser&&H>RULES.riserFree?clamp(half(H-RULES.fMid),0,RULES.topRiserMax):0;  // riser that centres the F window on the string
 const gOf=bz=>bz!=null&&bz>RULES.gLongAt?'GL':'G';
 // G on a thin body: hardware reaches gReach below the top, so it stands proud of the back by gReach - T. RG: riser plate under a full F/T backplate (Clayton's thin-body G).
 const gBack=(T,H)=>{const need=T<RULES.gStd?Math.ceil((RULES.gStd-T)*10-1e-9)/10:0, gate=halfUp(Math.max(0,RULES.gateStack+0.05-T-H));return {need,gate,prot:Math.max(0,r2(RULES.gStd-T)),auto:Math.max(need,gate)};};
@@ -439,7 +442,7 @@ function recommend(H,n,bz){
   if(H>RULES.hMax){rec.model='none';rec.fallback=n===6?gOf(bz):F;rec.why=`No EverTune reaches ${r1(H)} mm. ${Fn} + 6 riser tops out at 19.5${n===6?', G at 19.2':''}. Lower the action at the bridge first.`;return rec;}
   if(H<RULES.win.F[0]){rec.why=`${r1(H)} mm is under the ${Fn} floor of 8.9. The bridge has to be recessed ${r1(RULES.win.F[0]-H)} mm or the action raised. Not a bolt-on candidate.`;return rec;}
   if(H<=RULES.win.F[1]){
-    rec.why=rNeed?`Inside the ${Fn} window. A ${r1(rNeed)} mm top riser centres the window on ${r1(H)} so the action can go both ways.`:`Inside the ${Fn} window with no riser, ${r1(H-RULES.win.F[0])} mm above the floor.`;
+    rec.why=rNeed?`Inside the ${Fn} window but only ${r1(RULES.win.F[1]-H)} mm under its ceiling of 13.5. A ${r1(rNeed)} mm top riser centres the window on ${r1(H)} so the action can still go up.`:`Inside the ${Fn} window with no riser, ${r1(H-RULES.win.F[0])} mm above the floor and ${r1(RULES.win.F[1]-H)} under the ceiling.`;
     if(n===6) rec.alt='On a Tele: T is the same routing with the plate over the bridge pickup, no riser.';
     return rec;}
   if(n!==6||rNeed<=RULES.gCross||!gOK){
@@ -478,7 +481,7 @@ function calc(){
   if(T<30) errs.t='Under 30. Check the measurement.';
   if(M.riser&&!rAuto&&num('r')>RULES.topRiserMax) errs.r=`Capped at 6. Above that the bridge fouls the bridge pickup.${n===6?' Use a G.':''}`;
   const unH=$('h').value==='', unT=$('t').value==='';
-  if(unH) errs.h='Not measured. Drawing shows 11 as an example.'; if(unT) errs.t='Not measured. Drawing shows 45 as an example.';
+  
   if(B>RULES.rearRiserMax&&!unH&&!unT) errs.b='Over 6 gets bulky on the back. Client approval.';
   if(spC==='bad') errs.sp=`${spd>0?'+':''}${r1(spd)} mm vs the ${M.name} (about ${r1(et)}). Outer strings move ${spd>0?'in':'out'} ${r1(Math.abs(spd)/2)} per side, past the ${spL[1]} mm limit. ${spd>0?'Check pole alignment and feel.':'Check where the outer strings land on the fretboard edges.'}`;
   const pa=H-pg, pd=ph==null?null:Math.max(0,ph-pa), gmax=ph==null?null:RULES.room-ph+RULES.modSlope*((pk==null?RULES.pkMin:pk)-RULES.pkMin);   // pickup top above the body follows the string; gmax = widest gap before the pickup bottom meets the module, lowest action, saddle forward
@@ -852,6 +855,9 @@ function draw(s){
   // stack line under the section. The plan view is the bridge photo below the drawing now.
   const secBottom=back+Math.max(s.B,0)*S+(s.B>0?52:40);
   txt(mx(uL),secBottom+8,`stack: body ${r1(s.T)} + back cover riser ${r1(s.B)} + string ${r1(s.H)} = ${r1(s.stack)} mm, gate > 53.`,{s:11,c:s.stack>53?'var(--ok)':'var(--bad)'});
+  const mis=missing(s);
+  if(mis.length){const t='Example numbers. Fill in the required fields.', bw=t.length*7.3+30;
+    g.push(`<rect x="${W-bw-16}" y="14" width="${bw}" height="26" rx="13" fill="var(--draw)" stroke="var(--accent)" stroke-width="1.2"/>`);txt(W-bw/2-16,31,t,{s:11.5,a:'middle',c:'var(--accent)',w:600});}
   const hh=Math.ceil(secBottom+20);
   $('svg').setAttribute('viewBox',`0 0 ${W} ${hh}`);
   $('svg').innerHTML=g.join('');
