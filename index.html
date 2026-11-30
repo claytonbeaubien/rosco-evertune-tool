@@ -833,7 +833,7 @@ function draw(s){
   // window band just ahead of the saddle
   const wy1=y0-w[1]*S, wy2=y0-w[0]*S;
   rect(mx(9),wy1,6*S,wy2-wy1,'var(--ok-soft)','var(--ok)',{op:.9});line(mx(9),(wy1+wy2)/2,mx(3),(wy1+wy2)/2,'var(--ok)','3 2',1.5);
-  for(const [yy,t] of [[wy1-4,`max ${r1(w[1])}`],[wy2+12,`min ${r1(w[0])}`]]) g.push(`<text x="${mx(6)}" y="${yy}" font-size="10" font-weight="600" fill="var(--ok)" text-anchor="middle" stroke="var(--draw)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${t}</text>`);   // centred on the window box, with a halo so they read over the hardware
+  txt(mx(6),wy1-3,`max ${r1(w[1])}`,{s:9,c:'var(--ok)',a:'middle'});txt(mx(6),wy2+8.5,`min ${r1(w[0])}`,{s:9,c:'var(--ok)',a:'middle'});   // centred on the window box; small and tight so the lower one clears the faceplate lip
   // rear riser, footplate, through pocket
   if(m==='F'){
     const FTpx=RULES.footThk*S, fpTop=back-s.cut*S+s.shim*S, fpL=mx(101.6), fpR=mx(76.2);
