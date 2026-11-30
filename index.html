@@ -484,7 +484,7 @@ function calc(){
   
   if(B>RULES.rearRiserMax&&!unH&&!unT) errs.b='Over 6 gets bulky on the back. Client approval.';
   if(spC==='bad') errs.sp=`${spd>0?'+':''}${r1(spd)} mm vs the ${M.name} (about ${r1(et)}). Outer strings move ${spd>0?'in':'out'} ${r1(Math.abs(spd)/2)} per side, past the ${spL[1]} mm limit. ${spd>0?'Check pole alignment and feel.':'Check where the outer strings land on the fretboard edges.'}`;
-  const pa=H-pg, pd=ph==null?null:Math.max(0,ph-pa), gmax=ph==null?null:RULES.room-ph+RULES.modSlope*((pk==null?RULES.pkMin:pk)-RULES.pkMin);   // pickup top above the body follows the string; gmax = widest gap before the pickup bottom meets the module, lowest action, saddle forward
+  const pa=H-pg, pd=ph==null?null:Math.max(0,ph-pa), gmax=ph==null?null:pk!=null&&pk<RULES.pkMin?RULES.roomNotch-ph:RULES.room-ph+RULES.modSlope*((pk==null?RULES.pkMin:pk)-RULES.pkMin);   // pickup top above the body follows the string; gmax = widest gap before the pickup bottom meets the module, lowest action, saddle forward
   return {n,H,T,act,sp,bz,pk,pd,pt,ph,pa,pg,gmax,spL,finish:$('finish').value,hand:$('hand').value,job:$('job').value.trim(),client:$('client').value.trim(),guitar:$('guitar').value.trim(),oldb:$('oldb').value.trim(),model,M,fam,tele:!!M.tele,R,B,eff,rAutoVal,
     cut:bk.cut,shim:bk.shim,protrusion:bk.prot,rearNeeded:bk.prot>0.05,rearMin:bk.need,gateMin:bk.gate,
     stack,win,mid,errs,rec,recModel,recR,recB,recBk,et,spd,spC,gb};
@@ -762,7 +762,7 @@ function draw(s){
     const bp=[uB,19.1,60.3,101.6,uN].filter(u=>u>=uB&&u<=uN).sort((a,b)=>a-b);
     for(let i=0;i<bp.length-1;i++){const a=bp[i],b=bp[i+1],c=ceil((a+b)/2); if(c>dc) line(mx(a),yd,mx(b),yd,wl,null,1.2); else if(c>0){/* open into the EverTune cavity */}}
     for(const u of [19.1,60.3,101.6]) if(u>uB&&u<uN){const c1=ceil(u-.01),c2=ceil(u+.01),lo=Math.min(c1,c2),hi=Math.min(Math.max(c1,c2),T); if(hi>dc&&lo<dc) line(mx(u),yd,mx(u),y0+hi*S,wl,null,1.2);}
-    const pc=!meas?'var(--mute)':s.pk<RULES.pkMin||gm<s.pg||gm<RULES.gapMin?'var(--bad)':gm<RULES.gapNorm?'var(--warn)':'var(--ok)';
+    const pc=!meas?'var(--mute)':gm<s.pg||gm<RULES.gapMin?'var(--bad)':gm<RULES.gapNorm||s.pk<RULES.pkMin?'var(--warn)':'var(--ok)';
     g.push(`<rect x="${mx(pk+RULES.pkLen)}" y="${y0-pa*S}" width="${mx(pk)-mx(pk+RULES.pkLen)}" height="${phh*S}" rx="2" fill="var(--metal)" fill-opacity=".55" stroke="${pc}" stroke-width="1.8" ${meas?'':'stroke-dasharray="5 4"'}/>`);
     txt((mx(pk)+mx(pk+RULES.pkLen))/2,y0-pa*S-6,meas?`pickup at ${r1(pk)}, ${r1(s.pg)} under the string`:'bridge pickup, position not measured yet',{s:10,a:'middle',c:pc});
   }
@@ -885,7 +885,7 @@ function run(){const s=calc();
   $('bzWrap').style.display=s.fam==='G'?'':'none';
   const pkOn=s.fam==='F'&&!s.tele; for(const k of ['pkWrap','ptWrap','phWrap','pgWrap']) $(k).style.display=pkOn?'':'none';
   $('ptHint').textContent=PICKUPS[s.pt].src;
-  $('pgHint').textContent=s.gmax==null?'Pickup top to the string. Usually 1 to 4.':`Pickup top to the string, usually 1 to 4. Room here: ${r1(Math.max(0,s.gmax))} before it touches the modules.`;
+  $('pgHint').textContent=s.gmax==null?'Pickup top to the string. Usually 1 to 4.':`Pickup top to the string, usually 1 to 4. Room here: ${r1(Math.max(0,s.gmax))} before it touches the ${s.pk!=null&&s.pk<RULES.pkMin?'module notch':'modules'}.`;
   if($('printMsg').classList.contains('on')&&!missing(s).length) $('printMsg').classList.remove('on');
   // risers: auto buttons, locked where the bridge takes none
   $('r').disabled=$('rAuto').disabled=!s.M.riser; $('rAuto').setAttribute('aria-pressed',String(rAuto||!s.M.riser));
