@@ -760,6 +760,7 @@ function poseOK(s,beh,H){
 }
 // the module's own saddle, one solid shape from the same line art (triangle plus the plate it sits on, down to the housing), drawn over the faceplate with its peak on the string at the scale line
 MOD.rod=[[2046,484],[2255,899]];   // tuning rod centreline, top (under the saddle plate) to the lower block
+MOD.wrap=[[1793,205],[1840,224]];     // string follows the crown to here, where the string tube's centreline meets the saddle top
 MOD.ball=[2259,1056];              // string ball end, at the bottom of the string tube
 MOD.saddle="M1702.8 443.3 1703.3 443.9 1704.5 443.6 1714.0 438.0 1716.9 437.4 1719.6 437.8 1720.8 438.8 1721.8 441.1 1722.1 449.9 1722.8 452.1 1724.4 453.1 1728.0 452.9 2093.9 384.6 2096.2 383.6 2097.6 381.6 2098.4 368.1 2101.6 359.0 2101.8 354.1 2100.2 346.0 2101.7 338.8 2101.5 335.3 2097.5 328.9 2092.6 317.0 2087.4 309.0 2080.0 301.6 2071.0 296.3 1800.0 173.4 1794.0 171.2 1789.0 170.2 1781.0 170.1 1775.0 171.0 1768.0 174.2 1762.1 179.1 1757.5 185.0 1754.5 192.0 1723.4 361.0 1710.9 433.0 1709.0 437.3 1703.9 440.9Z";
 function drawSaddle(g,x,ok){
@@ -936,7 +937,8 @@ function draw(s){
   line(X0,62,X0,back+34,'var(--mute)','2 3');txt(X0+4,58,'scale line',{s:10});
   const ty=y0-s.H*S;
   if($('showmod').checked){const sp=mxf.pt(MOD.peak), be=mxf.pt(MOD.ball);   // the string breaks over the saddle, runs down the string tube and ends on its ball at the bottom of the lever
-    line(mx(uL)-8,ty,sp[0],ty,'var(--bad)','6 3',1.5); line(sp[0],sp[1],be[0],be[1],'var(--bad)','3 2',1.2);
+    line(mx(uL)-8,ty,sp[0],ty,'var(--bad)','6 3',1.5);
+    g.push(`<path d="M${[sp,...MOD.wrap.map(mxf.pt),be].map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')}" fill="none" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="3 2" stroke-linejoin="round"/>`);   // over the crown, then straight down the tube, parallel to it
     g.push(`<circle cx="${be[0].toFixed(1)}" cy="${be[1].toFixed(1)}" r="${(1.5*S).toFixed(1)}" fill="var(--bad)" fill-opacity=".25" stroke="var(--bad)" stroke-width="1.2"/>`);}
   else line(mx(uL)-8,ty,mx(uR)+8,ty,'var(--bad)','6 3',1.5);
   txt(mx(uL)-6,ty-5,moved?`string ${r1(s.H)}, moved from ${r1(lastS?lastS.H:s.H)}`:`string ${r1(s.H)} @ ${r1(s.act)} action`,{s:11,c:'var(--bad)',w:500});
