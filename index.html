@@ -867,9 +867,9 @@ function draw(s){
     const pc=!isF?'var(--metal-line)':!meas?'var(--mute)':hit||gm<s.pg||gm<RULES.gapMin?'var(--bad)':gm<RULES.gapNorm||s.pk<RULES.pkMin?'var(--warn)':'var(--ok)';
     g.push(`<rect x="${xL}" y="${yT}" width="${xR-xL}" height="${phh*S}" rx="2" fill="var(--metal)" fill-opacity=".55" stroke="${pc}" stroke-width="1.8" ${meas?'':'stroke-dasharray="5 4"'}/>`);
     {const o={s:9.5,a:'middle',c:isF?pc:'var(--mute)'}, cy=(yT+yB)/2+3.5;   // inside the pickup, so the space above it stays clear
-      if(meas&&isF){const fa='stroke="var(--mute)" stroke-width=".8" opacity=".55" fill="none"', ys=yT-s.pg*S, xi=xL+16, yd=y0-3.5*S, xs=mx(0);   // two faint dimension marks: pickup top to the string (left), pickup edge to the scale line (right)
-        g.push(`<path d="M${xi-3} ${ys}H${xi+3}M${xi} ${ys}V${yT}M${xi-3} ${yT}H${xi+3}" ${fa}/>`); dimMark=`<path d="M${xR} ${yd-4}V${yd+4}M${xR} ${yd}H${xs}M${xs} ${yd-4}V${yd+4}" ${fa}/>`;   // the second goes on after the bridge is drawn, so it reads through to the scale line
-        txt(xi-6,(ys+yT)/2+3.5,r1(s.pg),{...o,s:10.5,a:'end',w:600}); txt(xR+5,yd-4,r1(pk),{...o,s:10.5,a:'start',w:600});}   // right: scale line to the pickup edge. Left, up by the top face: pickup top to the string
+      if(meas&&isF){const fa='stroke="var(--mute)" stroke-width=".9" opacity=".7" fill="none"', ys=yT-s.pg*S, xi=xL+9, yd=y0-3.5*S, xs=mx(0), ins=Math.min(2,Math.max(0,(yT-ys)/2-1)), ya=ys+ins, yb=yT-ins;   // two faint dimension marks: pickup top to the string (left), pickup edge to the scale line (right). End ticks sit a touch inside the lines they measure to, so they show
+        g.push(`<path d="M${xi-3} ${ya}H${xi+3}M${xi} ${ya}V${yb}M${xi-3} ${yb}H${xi+3}" ${fa}/>`); dimMark=`<path d="M${xR+2} ${yd-4}V${yd+4}M${xR+2} ${yd}H${xs-2}M${xs-2} ${yd-4}V${yd+4}" ${fa}/>`;   // the second goes on after the bridge is drawn, so it reads through to the scale line
+        txt(xL-6,ys+11,r1(s.pg),{...o,s:9,a:'end',w:600}); txt(xR-5,yT+11,r1(pk),{...o,s:9,a:'end',w:600});}   // numbers where there is always room: the gap just left of the pickup under the string, the position in the pickup's top corner   // right: scale line to the pickup edge. Left, up by the top face: pickup top to the string
       else{const l=!meas?[`pickup ${isF?'position':'bezel'}`,'not measured']:[`${r1(s.pg)} under the string`,'not checked on a G']; txt((xL+xR)/2,yT+15,l[0],o); txt((xL+xR)/2,yT+27,l[1],o);}}
   }
   const gMod=g.length;   // where the module starts in the drawing order, so a screw can be slipped in behind it
