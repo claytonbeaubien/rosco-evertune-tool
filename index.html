@@ -759,6 +759,8 @@ function poseOK(s,beh,H){
   return true;
 }
 // the module's own saddle, one solid shape from the same line art (triangle plus the plate it sits on, down to the housing), drawn over the faceplate with its peak on the string at the scale line
+MOD.cutR=[[2425,505],[2500,505],[2500,705],[2425,705]];
+MOD.rear=[[2425,525],[2440,526],[2455,532],[2464,543],[2468,556],[2468,652],[2463,670],[2452,684],[2438,691],[2425,693]];
 MOD.rod=[[2046,484],[2255,899]];   // tuning rod centreline, top (under the saddle plate) to the lower block
 MOD.wrap=[[1793,205],[1840,224]];     // string follows the crown to here, where the string tube's centreline meets the saddle top
 MOD.ball=[2259,1056];              // string ball end, at the bottom of the string tube
@@ -771,9 +773,11 @@ function drawModule(g,x){
   // in the same line weight with square corners; the saddle is drawn separately. The traced hull itself is never drawn, it only does the clearance tests.
   if(!x.art) return;
   const P=sp=>'M'+sp.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')+'Z';
-  g.push(`<clipPath id="modclip"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z ${P(MOD.cut.map(x.pt))}"/></clipPath>`);
+  g.push(`<clipPath id="modclip"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z ${P(MOD.cut.map(x.pt))} ${P(MOD.cutR.map(x.pt))}"/></clipPath>`);
   g.push(`<path d="${x.art.map(P).join('')}" fill="var(--metal-line)" fill-rule="evenodd" opacity=".9" clip-path="url(#modclip)"/>`);
   g.push(`<path d="M${MOD.stair.map(p=>{const q=x.pt(p);return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')}" fill="none" stroke="var(--metal-line)" stroke-width="${(8*x.sc).toFixed(2)}" stroke-linejoin="miter" stroke-linecap="butt" opacity=".9"/>`);
+  // Rear lobe: the art draws it 1.1 mm further back than the traced module, so it is blanked and redrawn on the trace, same line weight.
+  g.push(`<path d="M${MOD.rear.map(p=>{const q=x.pt(p);return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')}" fill="none" stroke="var(--metal-line)" stroke-width="${(8*x.sc).toFixed(2)}" stroke-linejoin="round" opacity=".9"/>`);
   // Tuning rod: the threaded rod the tuning key turns. It runs beside the string tube and carries the spring holder up and down the saddle lever. Position and size read off EverTune's photos, to confirm.
   const [ra,rb]=MOD.rod.map(x.pt), rl=Math.hypot(rb[0]-ra[0],rb[1]-ra[1])||1, rx=(rb[0]-ra[0])/rl, ry=(rb[1]-ra[1])/rl, rw=1.1*x.sc/MOD.k, c4=[[-1,0],[1,0],[1,1],[-1,1]].map(([a,t])=>(ra[0]+rx*rl*t-ry*rw*a).toFixed(1)+' '+(ra[1]+ry*rl*t+rx*rw*a).toFixed(1));
   let tk=''; for(let t=rw;t<rl-rw*.5;t+=rw*.9) tk+=`M${(ra[0]+rx*t-ry*rw).toFixed(1)} ${(ra[1]+ry*t+rx*rw).toFixed(1)}L${(ra[0]+rx*(t+rw*.5)+ry*rw).toFixed(1)} ${(ra[1]+ry*(t+rw*.5)-rx*rw).toFixed(1)}`;
