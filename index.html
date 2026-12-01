@@ -101,10 +101,11 @@ details.fold[open]>summary{margin-bottom:10px}
 .v.rec p{font-size:15px}
 .v.rec .alt{margin-top:6px;font-size:13px;color:var(--mute)}
 .drawing{overflow-x:auto;--draw:var(--panel)}
-.drawwrap{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:6px 8px;align-items:center}
+.drawwrap{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px 8px;align-items:center}
 .pose.act span{writing-mode:vertical-lr;transform:rotate(180deg)}
 .pose{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .pose input{accent-color:var(--accent);margin:0}
+.pose .pe{font:500 10px var(--mono);font-style:normal;letter-spacing:0;text-transform:none;color:var(--mute);white-space:nowrap}
 .pose.act{flex-direction:column;grid-column:2;grid-row:1}
 .pose.act input{writing-mode:vertical-lr;direction:rtl;width:22px;height:170px}
 .pose.int{grid-column:1;grid-row:2;justify-self:end;margin-right:6%}
@@ -334,11 +335,11 @@ footer ul{margin:6px 0 0;padding-left:18px}
 </section>
 
 <section class="panel">
-  <h2 style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Section at the centreline</span><span style="display:inline-flex;gap:8px 14px;flex-wrap:wrap;justify-content:flex-end;min-width:0"><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="callouts"> depth callouts</label><span id="sadV" style="font-family:var(--mono);font-size:11px;text-transform:none;letter-spacing:0;font-weight:500;align-self:center"></span><button type="button" class="auto" id="poseReset" title="Back to the measured string height, saddle mid travel">Reset module</button><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="showmod" checked> module</label><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="modphoto" checked> Photo</label></span></h2>
+  <h2 style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Section at the centreline</span><span style="display:inline-flex;gap:8px 14px;flex-wrap:wrap;justify-content:flex-end;min-width:0"><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="callouts"> depth callouts</label><span id="sadV" hidden></span><button type="button" class="auto" id="poseReset" title="Back to the measured string height, saddle mid travel">Reset module</button><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="showmod" checked> module</label><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="modphoto" checked> Photo</label></span></h2>
   <div class="drawwrap">
     <div class="drawing"><svg id="svg" viewBox="0 0 1000 560" role="img" aria-label="Side view of the body with F and G saddle windows"></svg></div>
-    <label class="pose act" id="actWrap"><span>Action</span><input type="range" id="poseAct" min="8.9" max="13.5" step="0.1" value="11" aria-label="Action: string height on the saddle"></label>
-    <label class="pose int" id="intWrap"><span>Intonation</span><input type="range" id="poseInt" min="-4" max="13.5" step="0.1" value="7" aria-label="Intonation: saddle position"></label>
+    <label class="pose act" id="actWrap"><span>Action</span><i class="pe" id="actHi"></i><input type="range" id="poseAct" min="8.9" max="13.5" step="0.1" value="11" aria-label="Action: string height on the saddle"><i class="pe">0</i></label>
+    <label class="pose int" id="intWrap"><span>Intonation</span><i class="pe">0</i><input type="range" id="poseInt" min="-4" max="13.5" step="0.1" value="7" aria-label="Intonation: saddle position"><i class="pe" id="intHi"></i></label>
   </div>
   <div class="legend"><span class="lw">Body section</span><span class="lr">Riser (Rosco part)</span><span class="lm">EverTune hardware</span><span class="lo">Saddle window, E strings</span><span class="lt">Target string height</span></div>
 </section>
@@ -801,7 +802,7 @@ function draw(s){
   {const r=poseRange(s); poseBeh=clamp(poseBeh,r.b0,r.b1);}
   const beh=poseBeh, moved=poseH!=null&&Math.abs(poseH-s.H)>.05;
   if(moved){const r=poseRange(s), H=clamp(poseH,r.h0,r.h1); s={...s,H};}   // preview only: saddle moved inside its window. The pickup stays where the measured string put it
-  {const a=$('poseAct'),i=$('poseInt'),r=poseRange(s); a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
+  {const a=$('poseAct'),i=$('poseInt'),r=poseRange(s); a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; $('actHi').textContent=r1(r.h1-r.h0)+' mm'; $('intHi').textContent=r1(r.b1-r.b0)+' mm'; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
   $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line${(r=>beh<=r.b0+.05?' (forward stop)':beh>=r.b1-.05?' (back stop)':'')(poseRange(s))} · string ${r1(s.H)}${moved?(s.H<=poseRange(s).h0+.05?' (lowest)':s.H>=poseRange(s).h1-.05?' (highest)':' (moved)'):''}`;
   const callouts=$('callouts').checked, n=s.n;
   const S=5, W=callouts?1100:1010, X0=W-410; const mx=u=>X0-u*S;
@@ -860,7 +861,8 @@ function draw(s){
       if(up.length>1) hit={d:'M'+up.concat(dn.reverse()).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')+'Z',deep,x:(up[0][0]+up[up.length-1][0])/2,y:yB};}
     const pc=!isF?'var(--metal-line)':!meas?'var(--mute)':hit||gm<s.pg||gm<RULES.gapMin?'var(--bad)':gm<RULES.gapNorm||s.pk<RULES.pkMin?'var(--warn)':'var(--ok)';
     g.push(`<rect x="${xL}" y="${yT}" width="${xR-xL}" height="${phh*S}" rx="2" fill="var(--metal)" fill-opacity=".55" stroke="${pc}" stroke-width="1.8" ${meas?'':'stroke-dasharray="5 4"'}/>`);
-    txt((xL+xR)/2,yT-6,!meas?`bridge pickup, ${isF?'position':'bezel'} not measured yet`:isF?`pickup at ${r1(pk)}, ${r1(s.pg)} under the string`:`pickup, ${r1(s.pg)} under the string (clearance not checked on a G)`,{s:10,a:'middle',c:isF?pc:'var(--mute)'});
+    {const l=!meas?[`pickup ${isF?'position':'bezel'}`,'not measured']:isF?[`pickup at ${r1(pk)}`,`${r1(s.pg)} under the string`]:[`${r1(s.pg)} under the string`,'not checked on a G'], o={s:9.5,a:'middle',c:isF?pc:'var(--mute)'};   // inside the pickup, so the space above it stays clear
+      txt((xL+xR)/2,yT+15,l[0],o); txt((xL+xR)/2,yT+27,l[1],o);}
   }
   const gMod=g.length;   // where the module starts in the drawing order, so a screw can be slipped in behind it
   if($('showmod').checked){drawModule(g,mxf); if(hit){g.push(`<path d="${hit.d}" fill="var(--bad)" fill-opacity=".8" stroke="var(--bad)" stroke-width="1"/>`);txt(hit.x,hit.y+13,`contact, ${r1(hit.deep)} mm`,{s:11,a:'middle',c:'var(--bad)',w:700});}
@@ -921,8 +923,9 @@ function draw(s){
   }
   // window band just ahead of the saddle
   const tr=poseRange(s), wt=[tr.h0,tr.h1], wy1=y0-wt[1]*S, wy2=y0-wt[0]*S;   // the box is the Action slider's travel on this guitar, so the string sits on its top edge with the slider at the top and on its bottom edge at the bottom
-  rect(mx(9),wy1,6*S,wy2-wy1,'var(--ok-soft)','var(--ok)',{op:.9});line(mx(9),(wy1+wy2)/2,mx(3),(wy1+wy2)/2,'var(--ok)','3 2',1.5);
-  txt(mx(6),wy1-3,`max ${r1(wt[1])}`,{s:9,c:'var(--ok)',a:'middle'});txt(mx(6),wy2+8.5,`min ${r1(wt[0])}`,{s:9,c:'var(--ok)',a:'middle'});   // centred on the window box; small and tight so the lower one clears the faceplate lip
+  const bx=m==='F'&&!s.tele?11.8:m==='G'?(s.M.long?20.2:13.7)+1.5:3;   // right edge of the box, mm ahead of the scale line: just ahead of the bridge's front edge (the Tele plate runs too far forward, so it stays put there)
+  rect(mx(bx+6),wy1,6*S,wy2-wy1,'var(--ok-soft)','var(--ok)',{op:.9});line(mx(bx+6),(wy1+wy2)/2,mx(bx),(wy1+wy2)/2,'var(--ok)','3 2',1.5);
+  txt(mx(bx+3),wy1-3,`max ${r1(wt[1])}`,{s:9,c:'var(--ok)',a:'middle'});txt(mx(bx+3),wy2+8.5,`min ${r1(wt[0])}`,{s:9,c:'var(--ok)',a:'middle'});   // centred on the window box; small and tight so the lower one clears the faceplate lip
   // rear riser, footplate, through pocket
   if(m==='F'){
     const FTpx=RULES.footThk*S, fpTop=back-s.cut*S+s.shim*S, fpL=mx(101.6), fpR=mx(76.2);
