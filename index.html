@@ -105,6 +105,9 @@ details.fold[open]>summary{margin-bottom:10px}
 .pose.act span{writing-mode:vertical-lr;transform:rotate(180deg)}
 .pose{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .pose input{accent-color:var(--accent);margin:0}
+.tile .bempty{display:none}
+.tile.empty img{display:none}
+.tile.empty .bempty{display:flex;align-items:center;justify-content:center;text-align:center;min-height:180px;padding:24px;font:500 13px var(--sans,inherit);color:var(--mute);border:1.5px dashed var(--line,currentColor);border-radius:10px;opacity:.85}
 .pose .pe{font:500 10px var(--mono);font-style:normal;letter-spacing:0;text-transform:none;color:var(--mute);white-space:nowrap}
 .pose.act{flex-direction:column;grid-column:2;grid-row:1}
 .pose.act input{writing-mode:vertical-lr;direction:rtl;width:22px;height:170px}
@@ -255,7 +258,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <header>
   <h1><span>Rosco</span> EverTune Routing Tool</h1>
   <span class="eyebrow">Rosco Guitars · v0.3 · mm</span>
-  <span class="hbtns"><button type="button" class="auto" id="theme" aria-label="Switch light or dark"></button><button type="button" class="auto" id="reset">Reset to recommended</button><button type="button" class="auto solid" id="save" style="display:none">Save to job</button><button type="button" class="auto solid" id="print">Print bench sheet</button></span>
+  <span class="hbtns"><button type="button" class="auto" id="theme" aria-label="Switch light or dark"></button><button type="button" class="auto" id="reset" title="Bridge back to Auto, risers back to auto">Reset to auto</button><button type="button" class="auto solid" id="save" style="display:none">Save to job</button><button type="button" class="auto solid" id="print">Print bench sheet</button></span>
 </header>
 
 <section class="jobbar" aria-label="Job, optional, prints on the bench sheet">
@@ -270,7 +273,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <div id="printMsg" role="alert"></div>
 <section class="steps">
   <div class="step s1" id="step2">
-    <h2><i>1</i> EverTune bridge <span class="sub">The recommended one is marked once the guitar is measured. Pick another and the risers resize.</span></h2>
+    <h2><i>1</i> EverTune bridge <span class="sub">Pick the string count and leave the bridge on Auto. Fill in step 2 and the tool picks the bridge. Choose one yourself and the risers resize.</span></h2>
     <div class="bcols">
       <div class="fields">
         <label><b>Strings</b>
@@ -284,7 +287,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
           <select id="hand"><option value="right" selected>Right-handed</option><option value="left">Left-handed</option></select></label>
         <div class="hint" id="modelNote" style="grid-column:1/-1"></div>
       </div>
-      <figure class="bridgepic"><div class="tile" id="btile"><img id="bimg" alt="" width="1200" height="1200" decoding="async"></div><figcaption id="bcap"></figcaption></figure>
+      <figure class="bridgepic"><div class="tile" id="btile"><div class="bempty">Measure the guitar and the bridge shows here</div><img id="bimg" alt="" width="1200" height="1200" decoding="async"></div><figcaption id="bcap"></figcaption></figure>
     </div>
   </div>
   <div class="step">
@@ -1003,13 +1006,15 @@ function run(){const s=calc();
   for(const k of ['h','t','r','b','sp']){const e=$(k+'Err');e.textContent=s.errs[k]||'';e.classList.toggle('on',!!s.errs[k]);$(k).classList.toggle('bad',!!s.errs[k]&&$(k).value!=='');}
   // bridge list: only what exists for this string count, recommended one marked
   const sel=$('model'), list=BY_N[s.n];
-  sel.innerHTML=list.map(k=>`<option value="${k}">${MODELS[k].name}${k===s.recModel?' (recommended)':''}</option>`).join('');
-  sel.value=s.model; sel.disabled=list.length<2;
+  const ready=$('h').value!==''&&$('t').value!=='', manual=pick!=null, waiting=!manual&&!ready;   // Auto until someone chooses a bridge; nothing is recommended before the string height and body thickness are in
+  sel.innerHTML=`<option value="auto">${ready?'Auto: '+MODELS[s.recModel].name:'Auto'}</option>`+list.map(k=>`<option value="${k}">${MODELS[k].name}</option>`).join('');
+  sel.value=manual?s.model:'auto'; sel.disabled=list.length<2;
   const winTxt=s.M.riser?(s.H>RULES.win.F[1]?`String height ${r1(s.H)} is above the ${s.M.name} ceiling of 13.5, the top riser makes up the difference.`:`String height ${r1(s.H)} is inside the ${s.M.name} window.`)
     :s.tele?(s.H>RULES.win.F[1]?`String height ${r1(s.H)} is above the T ceiling of 13.5 and a T takes no riser.`:`String height ${r1(s.H)} is inside the T window.`)
     :s.H<RULES.win.G[0]?`String height ${r1(s.H)} is below the G floor of 14.5; an F fits better.`:s.H>RULES.win.G[1]?`String height ${r1(s.H)} is above the G ceiling of 19.2.`:`String height ${r1(s.H)} is inside the G window.`;
-  $('modelNote').innerHTML=(s.model===s.recModel?'<span class="recbadge">recommended</span> '
-    :`<span class="recbadge pick">your pick</span> Recommended is ${MODELS[s.recModel].name}. <button type="button" class="link" id="backRec">Back to it</button><br>`)+winTxt+(s.n!==6?` G and T are 6-string only.`:'');
+  $('modelNote').innerHTML=(waiting?'<span class="recbadge pick">auto</span> Measure the guitar in step 2 and the bridge is picked for you.'
+    :!manual?'<span class="recbadge">recommended</span> '+winTxt
+    :`<span class="recbadge pick">your pick</span> ${ready?(s.model===s.recModel?'Same as Auto would pick.':`Auto would pick ${MODELS[s.recModel].name}.`):'Not checked against the guitar yet.'} <button type="button" class="link" id="backRec">Back to Auto</button>${ready?'<br>'+winTxt:''}`)+(s.n!==6?` G and T are 6-string only.`:'');
   $('bzWrap').style.display=s.fam==='G'?'':'none';
   const pkOn=s.fam==='F'&&!s.tele, puOn=pkOn||s.fam==='G'; $('pkWrap').style.display=pkOn?'':'none'; for(const k of ['ptWrap','phWrap','pgWrap']) $(k).style.display=puOn?'':'none';
   $('ptHint').textContent=PICKUPS[s.pt].src;
@@ -1028,12 +1033,13 @@ function run(){const s=calc();
   $('bzWrap').classList.toggle('req',s.fam==='G');
   const u=imgUrl(s); if($('bimg').getAttribute('src')!==u){$('bimg').src=u;}
   $('bimg').alt=`EverTune ${s.M.name}, ${FINISH[s.finish]}`;
-  $('bcap').innerHTML=`<span><b>${s.M.name}</b> · ${FINISH[s.finish]}${s.tele?`, ${s.hand==='left'?'lefty':'righty'}`:''}</span><span class="hint">Photo: EverTune</span>`;
+  $('btile').classList.toggle('empty',waiting);
+  $('bcap').innerHTML=waiting?`<span><b>Bridge</b> · picked from the measurements</span>`:`<span><b>${s.M.name}</b> · ${FINISH[s.finish]}${s.tele?`, ${s.hand==='left'?'lefty':'righty'}`:''}</span><span class="hint">Photo: EverTune</span>`;
   $('btile').classList.toggle('tall',s.tele); $('btile').classList.toggle('zoom',s.model==='F6');
   const vs=verdicts(s);depths(s);draw(s);lastS=s;lastV=vs;sheet(s,vs);}
 const reset=()=>{pick=null;rAuto=bAuto=true;run();};
 $('strings').addEventListener('change',()=>{pick=null;rAuto=bAuto=true;run();});
-$('model').addEventListener('change',()=>{const v=$('model').value, rm=calc().recModel; pick=v===rm?null:v; rAuto=bAuto=true; run();});
+$('model').addEventListener('change',()=>{const v=$('model').value; pick=v==='auto'?null:v; rAuto=bAuto=true; run();});
 $('r').addEventListener('input',()=>{rAuto=false;run();});
 $('b').addEventListener('input',()=>{bAuto=false;run();});
 $('rAuto').addEventListener('click',()=>{rAuto=true;run();});
