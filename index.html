@@ -320,7 +320,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
           <div class="row"><input type="number" id="ph" step="0.1" min="5" max="40"><span class="unit">mm</span></div>
           <span class="hint">Top face to the bottom of the body, legs not counted. Type a number to make it your own.</span></label>
         <label id="pgWrap"><b>Pickup to string gap</b>
-          <div class="row"><input type="number" id="pg" step="0.5" min="0.5" max="10" value="3"><span class="unit">mm</span></div>
+          <div class="row"><input type="number" id="pg" step="0.1" min="0.5" max="10" value="2.4"><span class="unit">mm</span></div>
           <span class="hint" id="pgHint"></span></label>
     </div>
   </div>
@@ -415,12 +415,12 @@ const RULES={
           {k:'BOT 2 small',d:43.18,note:'Footplate recess'}]
 };
 // Bridge pickups: h = body height in mm, legs not counted (they sit outboard of the modules). Starting points, confirm with calipers.
-const PICKUPS={
-  passive:{name:'Passive humbucker (Seymour Duncan, DiMarzio, Bare Knuckle)',h:16,src:'About 14 to 16 without the legs. 16 used, the deep end.'},
-  fluence:{name:'Fishman Fluence Modern',h:19,src:'19, measured at Rosco. Fishman lists 18.0 on its dimension sheet.'},
-  emg:{name:'EMG 81 / 85 / 60 (active housing)',h:22.9,src:'0.900 in housing, EMG install sheet. The deepest common pickup.'},
-  emg7:{name:'EMG 7-string X (81-7X, 85-7X, 60-7X)',h:19,src:'0.750 in housing, EMG install sheet.'},
-  custom:{name:'Other, measured',h:null,src:'Measure the body of the pickup, top face to bottom.'}
+const PICKUPS={   // h: body height. g: starting gap, pickup top to string, from the maker where one is published. n: string counts the housing exists for (none = any)
+  passive:{name:'Passive humbucker (Seymour Duncan, DiMarzio, Bare Knuckle)',h:16,g:2.4,src:'About 14 to 16 without the legs. 16 used, the deep end. Gap starts at 2.4 (3/32 in), Seymour Duncan\'s starting point for a bridge pickup.'},
+  fluence:{name:'Fishman Fluence Modern',h:19,g:3,src:'19, measured at Rosco. Fishman lists 18.0 on its dimension sheet. Gap starts at 3; Fishman publishes no number.'},
+  emg:{name:'EMG active, 6-string (81, 85, 60)',h:22.9,g:3,n:[6],src:'0.900 in housing, EMG install sheet. The deepest common pickup. Gap starts at 3, EMG\'s suggested starting distance.'},
+  emg7:{name:'EMG active, 7-string X (81-7X, 85-7X, 60-7X)',h:19,g:3,n:[7],src:'0.750 in housing, EMG install sheet. Other 7-string EMG housings (707, 81-7, 7XH) differ: measure and use Other. Gap starts at 3, EMG\'s suggested starting distance.'},
+  custom:{name:'Other, measured',h:null,g:null,src:'Measure the body of the pickup, top face to bottom.'}
 };
 const $=id=>document.getElementById(id);
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
@@ -1043,7 +1043,7 @@ function run(){const s=calc();
   $('btile').classList.toggle('tall',s.tele); $('btile').classList.toggle('zoom',s.model==='F6');
   const vs=verdicts(s);depths(s);draw(s);lastS=s;lastV=vs;sheet(s,vs);}
 const reset=()=>{pick=null;rAuto=bAuto=true;run();};
-$('strings').addEventListener('change',()=>{pick=null;rAuto=bAuto=true;run();});
+$('strings').addEventListener('change',()=>{pick=null;rAuto=bAuto=true;fillPickups();run();});
 $('model').addEventListener('change',()=>{const v=$('model').value; pick=v==='auto'?null:v; rAuto=bAuto=true; run();});
 $('r').addEventListener('input',()=>{rAuto=false;run();});
 $('b').addEventListener('input',()=>{bAuto=false;run();});
@@ -1087,9 +1087,15 @@ function movePose(nb,nh){
 $('poseAct').addEventListener('input',e=>movePose(poseBeh,parseFloat(e.target.value)));
 $('poseInt').addEventListener('input',e=>movePose(parseFloat(e.target.value),poseH==null?lastS.H:poseH));
 for(const id of ['poseAct','poseInt']) $(id).addEventListener('change',()=>{if(lastS)sheet(lastS,lastV);});
-$('pt').innerHTML=Object.entries(PICKUPS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+function fillPickups(want){   // only the pickups that exist for this string count; a pick that no longer fits moves to its 6 or 7 string twin, or to Other with the height kept
+  const n=parseInt($('strings').value,10), ok=k=>!PICKUPS[k].n||PICKUPS[k].n.includes(n), cur=want||$('pt').value||'passive';
+  $('pt').innerHTML=Object.entries(PICKUPS).filter(([k])=>ok(k)).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+  const twin={emg:'emg7',emg7:'emg'}[cur], nx=ok(cur)?cur:twin&&ok(twin)?twin:'custom';
+  $('pt').value=nx; if(nx!==cur&&PICKUPS[nx].h!=null){$('ph').value=PICKUPS[nx].h; $('pg').value=PICKUPS[nx].g;}
+}
+fillPickups('passive');
 if(!$('ph').value) $('ph').value=PICKUPS.passive.h;
-$('pt').addEventListener('change',()=>{const v=PICKUPS[$('pt').value];if(v.h!=null)$('ph').value=v.h;else $('ph').focus();run();});
+$('pt').addEventListener('change',()=>{const v=PICKUPS[$('pt').value];if(v.h!=null){$('ph').value=v.h; if(v.g!=null) $('pg').value=v.g;}else $('ph').focus();run();});   // a preset fills in its height and its starting gap
 $('ph').addEventListener('input',()=>{const v=PICKUPS[$('pt').value];if(v.h==null||parseFloat($('ph').value)!==v.h)$('pt').value='custom';run();});
 $('print').addEventListener('click',()=>{run();const m=missing(lastS),pm=$('printMsg');
   if(m.length){pm.innerHTML=`<b>Not ready for the bench.</b> Measure these first: ${m.map(x=>x[1]).join(', ')}.`;pm.classList.add('on');$(m[0][0]).focus();pm.scrollIntoView({block:'center',behavior:'smooth'});return;}
@@ -1187,9 +1193,10 @@ try{const q=new URLSearchParams(location.search), g=k=>q.get(k);
   if(JOB_ID) for(const k of ['h','t']) if(!q.has(k)||q.get(k)==='') $(k).value='';   // job mode: unmeasured stays blank, no demo numbers saved to a real job
   for(const [ks,id] of [[['cl','client'],'client'],[['gt','guitar'],'guitar'],[['oldb'],'oldb'],[['h'],'h'],[['t'],'t'],[['act'],'act'],[['sp'],'sp'],[['bz'],'bz'],[['pk'],'pk'],[['pg'],'pg']]){
     const k=ks.find(k=>q.has(k)&&q.get(k)!=='');if(k) $(id).value=g(k);}
-  if(g('pt')&&PICKUPS[g('pt')]){$('pt').value=g('pt'); if(PICKUPS[g('pt')].h!=null) $('ph').value=PICKUPS[g('pt')].h;}
-  if(g('ph')&&isFinite(parseFloat(g('ph')))) $('ph').value=g('ph');
   const nn=String(parseInt(g('n'),10)); if(['6','7','8'].includes(nn)) $('strings').value=nn;
+  fillPickups(g('pt')&&PICKUPS[g('pt')]?g('pt'):null);
+  if(g('pt')&&$('pt').value===g('pt')&&PICKUPS[g('pt')].h!=null){$('ph').value=PICKUPS[g('pt')].h; if(!g('pg')&&PICKUPS[g('pt')].g!=null) $('pg').value=PICKUPS[g('pt')].g;}
+  if(g('ph')&&isFinite(parseFloat(g('ph')))){$('ph').value=g('ph'); const pv=PICKUPS[$('pt').value]; if(pv.h!=null&&parseFloat(g('ph'))!==pv.h) $('pt').value='custom';}   // a saved height that is not the preset's own means it was measured
   const fin=g('finish')&&FINISH[g('finish')]?g('finish'):fromAtColour(g('bc')); if(fin) $('finish').value=fin;
   if(g('hand')==='left') $('hand').value='left';
   const bm=fromAtModel(g('bm')); if(bm){pre.model=bm.m; if(bm.hand) $('hand').value=bm.hand;}
