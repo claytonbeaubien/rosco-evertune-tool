@@ -392,7 +392,7 @@ const RULES={
   gLongAt:14, gFront:13.67, glFront:20.16, // ET: full scale length point to the back edge of the bridge pickup bezel, 0.55" (14) or less = G standard (EverTune G long vs standard). Frame fronts ahead of the scale line, ET001 G
   pkMin:23.3, pkClear:24.3, pdClear:11, pdMax:18, notch:[7,11], // RG 2026-11-26: scale line to bridge pickup body edge (F front 10.3 + 13 / + 14); module depth below the body top past the notch, worst / best; notch depth high / low action
   webFront:2.0, webEnd:29.3,               // RG web relief (Clayton 2026-11-30): about 2 mm left at the bridge edge of the web, underside filed parallel with the modules (about 0.19 mm per mm) until it meets the 6.35 web, 29.3 ahead. EverTune's template chamfer is 1.8 at the edge to 6.35 at 19.1
-  intLen:20,                               // intonation screw length drawn, mm (guess from Clayton's sketch, to measure)
+  intLen:24,                               // intonation screw length drawn, mm (guess from Clayton's sketch, to measure)
   lipIn:3.0, behBack:13.5,                 // RG derived 2026-12-01, to measure: front edge of the saddle slot in the faceplate, mm ahead of the scale line. Clayton: on a real bridge the saddle runs forward until its toe touches the faceplate.
                                            // The toe is 3.9 ahead of the string contact, and the contact at the forward stop sits about 0.9 behind the line (EverTune's sheet 0.6; the foot then clears the back cavity's front wall by 1 mm; the notch lands where the 2026-11-26 pickup test put it). So the slot front is about 3.0. The side profile on ET001 only shows a 1.4 mm rim there, not the slot
   pkLen:38, pkGap:3, gapNorm:4, gapWide:6, gapMin:1,   // RG (Clayton 2026-11-30): pickup to string gap, usually 1 to 4, up to 5 or 6 for some clients, never under 1
@@ -699,7 +699,7 @@ function sheet(s,vs){
     <h2>Flags</h2>${flags.length?`<ul>${flags.map(v=>`<li class="flag-${v.c}"><b>${plain(v.h)}:</b> ${plain(v.p)}</li>`).join('')}</ul>`:'<p>None.</p>'}
     <h2>Before routing</h2><table class="sq"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c5"></colgroup>
       ${seq('prep').map(([r,i])=>`<tr><td><span class="box${done(id(r))?' on':''}"></span></td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td>${r.note}</td></tr>`).join('')}</table>
-    <div class="sec"><h2>Section at the centreline</h2>${$('svg').outerHTML.replace('id="svg"','').replace(/id="(wood|riserhatch|modclip|rodclip)"/g,'id="p-$1"').replace(/url\(#(wood|riserhatch|modclip|rodclip)\)/g,'url(#p-$1)')}</div>
+    <div class="sec"><h2>Section at the centreline</h2>${$('svg').outerHTML.replace('id="svg"','').replace(/id="(wood|riserhatch|modclip|rodclip|scrclip)"/g,'id="p-$1"').replace(/url\(#(wood|riserhatch|modclip|rodclip|scrclip)\)/g,'url(#p-$1)')}</div>
     <div class="pgbreak"><div class="mini"><span><b>${esc(s.job||'Job ____')}</b>${s.client?' · '+esc(s.client):''}${s.guitar?' · '+esc(s.guitar):''}</span><span>${name} · body ${r1(s.T)}${s.R?` + ${r1(s.R)} riser`:''} mm</span></div>
     <h2>Routing · set the router to the bold number</h2><table class="sq rt"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><tr><th></th><th>#</th><th>Step</th><th style="text-align:right">Router setting, mm</th><th>Note</th></tr>
       ${seq('route').map(([r,i])=>`<tr class="${r.skip?'skip':''}${r.cutrow?' cut':''}"><td>${r.skip?'':`<span class="box${done(id(r))?' on':''}"></span>`}</td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td class="set">${r.set}</td><td class="nt">${r.note}</td></tr>`).join('')}</table>
@@ -902,6 +902,12 @@ function draw(s){
     // Intonation screw: from the adjuster on the rear slope through the pivoting nut at the back of the module, outlined like the action screw
     const nut=mxf.pt(MOD.nut), kx=mx(-51.5-(12.4-5.7)*.5403), ky=ft-5.7*S, vx=nut[0]-kx, vy=nut[1]-ky, vl=Math.hypot(vx,vy)||1, ux=vx/vl, uy=vy/vl, hw2=1.3*S, ex=kx+ux*RULES.intLen*S, ey=ky+uy*RULES.intLen*S;   // fixed length: the screw does not grow, the nut travels along it
     g.push(`<path d="M${(kx-uy*hw2).toFixed(1)} ${(ky+ux*hw2).toFixed(1)} L${(ex-uy*hw2).toFixed(1)} ${(ey+ux*hw2).toFixed(1)} L${(ex+uy*hw2).toFixed(1)} ${(ey-ux*hw2).toFixed(1)} L${(kx+uy*hw2).toFixed(1)} ${(ky-ux*hw2).toFixed(1)} Z" fill="none" stroke="var(--metal-line)" stroke-width="1" stroke-dasharray="3 3"/>`);
+    // Where either screw comes out below the faceplate it is in plain sight, so that part is drawn as a real screw: black body, threads. Inside the bridge it stays a dashed outline.
+    {const dk='#2a2d33', thc='rgba(255,255,255,.38)', ip=`M${(kx-uy*hw2).toFixed(1)} ${(ky+ux*hw2).toFixed(1)} L${(ex-uy*hw2).toFixed(1)} ${(ey+ux*hw2).toFixed(1)} L${(ex+uy*hw2).toFixed(1)} ${(ey-ux*hw2).toFixed(1)} L${(kx+uy*hw2).toFixed(1)} ${(ky-ux*hw2).toFixed(1)} Z`;
+      let it='', at=''; for(let t=.3*S;t<RULES.intLen*S;t+=.6*S){const cx=kx+ux*t, cy=ky+uy*t; it+=`M${(cx-uy*hw2+ux*.2*S).toFixed(1)} ${(cy+ux*hw2+uy*.2*S).toFixed(1)}L${(cx+uy*hw2).toFixed(1)} ${(cy-ux*hw2).toFixed(1)}`;}
+      for(let yy=ft+.35*S;yy<tip-.5;yy+=.7*S) at+=`M${mx(-28.8)} ${yy.toFixed(1)}l${(4.8*S).toFixed(1)} ${(-.2*S).toFixed(1)}`;
+      g.push(`<clipPath id="scrclip"><rect x="-999" y="${ft}" width="9999" height="9999"/></clipPath><g clip-path="url(#scrclip)"><path d="${ip}" fill="${dk}" stroke="var(--metal-line)" stroke-width=".8" stroke-linejoin="round"/><path d="${it}" fill="none" stroke="${thc}" stroke-width=".6"/>`
+        +(tip>ft+.5?`<rect x="${mx(-28.8)}" y="${ft}" width="${4.8*S}" height="${(tip-ft).toFixed(1)}" fill="${dk}" stroke="var(--metal-line)" stroke-width=".8"/><path d="${at}" fill="none" stroke="${thc}" stroke-width=".6"/>`:'')+`</g>`);}
     g.push(`<circle cx="${nut[0].toFixed(1)}" cy="${nut[1].toFixed(1)}" r="3.2" fill="var(--metal)" stroke="var(--metal-line)" stroke-width="1"/>`);
   }
   // window band just ahead of the saddle
