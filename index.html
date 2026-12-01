@@ -390,6 +390,7 @@ const RULES={
   gCross:4.5,                              // RG: 6-string, F + riser up to this riser, G above it
   gLongAt:14, gFront:13.67, glFront:20.16, // ET: full scale length point to the back edge of the bridge pickup bezel, 0.55" (14) or less = G standard (EverTune G long vs standard). Frame fronts ahead of the scale line, ET001 G
   pkMin:23.3, pkClear:24.3, pdClear:11, pdMax:18, notch:[7,11], // RG 2026-11-26: scale line to bridge pickup body edge (F front 10.3 + 13 / + 14); module depth below the body top past the notch, worst / best; notch depth high / low action
+  webFront:2.0, webEnd:29.3,               // RG web relief (Clayton 2026-11-30): about 2 mm left at the bridge edge of the web, underside filed parallel with the modules (about 0.19 mm per mm) until it meets the 6.35 web, 29.3 ahead. EverTune's template chamfer is 1.8 at the edge to 6.35 at 19.1
   intLen:20,                               // intonation screw length drawn, mm (guess from Clayton's sketch, to measure)
   lipIn:7.0, behBack:13.5,                 // F faceplate front lip, inner face, mm ahead of the scale line (ET001 F&T overall profile). Forward stop is the saddle toe on it (Clayton 2026-11-30). Back limit read off the ET sheet; the route wall usually stops it first
   pkLen:38, pkGap:3, gapNorm:4, gapWide:6, gapMin:1,   // RG (Clayton 2026-11-30): pickup to string gap, usually 1 to 4, up to 5 or 6 for some clients, never under 1
@@ -741,19 +742,18 @@ function modXf(s,o){
   return {tx,ty:Ty,th,sc,d:0,pt,subs,art,top};
 }
 // Can the module sit in this pose without cutting into the body? F and T only (their routes are exact). Space the module may occupy, in mm (u ahead of the scale line, z below the body top):
-// the EverTune route at the centreline, open above the top pocket and down to the backplate, plus the bridge pickup route. 1 mm of grace for the line art.
+// the EverTune route at the centreline, open above the top pocket and down to the backplate, plus the bridge pickup route. 0.3 mm of grace.
 function poseOK(s,beh,H){
   if(s.fam!=='F') return true;
   const R=s.R, T=s.T, zb=T+Math.max(0,s.B)+.3, c=d=>Math.max(0,d-R);
   const poly=s.tele?[[101.6,zb],[101.6,c(21.59)],[64.9,c(21.59)],[64.9,-60],[-54.61,-60],[-54.61,c(25.4)],[-58.42,c(25.4)],[-58.42,zb]]
-    :[[101.6,zb],[101.6,c(21.6)],[60.3,c(21.6)],[60.3,c(6.35)],[19.1,c(6.35)],[19.1,c(1.8)],[6.4,c(1.8)],[6.4,-60],[-54.6,-60],[-54.6,c(25.4)],[-58.4,c(25.4)],[-58.4,zb]];
+    :[[101.6,zb],[101.6,c(21.6)],[60.3,c(21.6)],[60.3,c(6.35)],[RULES.webEnd,c(6.35)],[6.4,c(RULES.webFront)],[6.4,-60],[-54.6,-60],[-54.6,c(25.4)],[-58.4,c(25.4)],[-58.4,zb]];
   const pk=s.pk==null?RULES.pkClear:s.pk, pd=s.ph==null?0:Math.max(0,s.ph-s.pa), cav=s.tele?null:[pk-1,pk+RULES.pkLen+1,Math.min(Math.max(19,pd+2),T-3)];
   const inside=(u,z)=>{let on=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&u<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])on=!on;}return on;};
   const far=(u,z)=>{let m=1e9;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j],vx=b[0]-a[0],vy=b[1]-a[1],t=clamp(((u-a[0])*vx+(z-a[1])*vy)/(vx*vx+vy*vy||1),0,1);m=Math.min(m,Math.hypot(u-a[0]-t*vx,z-a[1]-t*vy));}return m;};
   const x=modXf({...s,H},{S:1,mx:u=>-u,y0:0,back:T,m:'F',beh,noArt:1});
-  if(-x.pt(MOD.toe)[0]>RULES.lipIn+.05) return false;   // forward stop: the saddle toe meets the inside of the faceplate's front lip
   for(const sp of x.subs)for(let i=0;i<sp.length;i++){const u=-sp[i][0],z=sp[i][1];
-    if(inside(u,z)) continue; if(cav&&u>=cav[0]&&u<=cav[1]&&z<=cav[2]) continue; if(far(u,z)>1) return false;}
+    if(inside(u,z)) continue; if(cav&&u>=cav[0]&&u<=cav[1]&&z<=cav[2]) continue; if(far(u,z)>.3) return false;}
   return true;
 }
 // the module's own saddle, one solid shape from the same line art (triangle plus the plate it sits on, down to the housing), drawn over the faceplate with its peak on the string at the scale line
@@ -771,10 +771,11 @@ function drawModule(g,x){
   g.push(`<path d="M${MOD.stair.map(p=>{const q=x.pt(p);return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')}" fill="none" stroke="var(--metal-line)" stroke-width="${(8*x.sc).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`);
 }
 function draw(s){
+  {const r=poseRange(s); poseBeh=clamp(poseBeh,r.b0,r.b1);}
   const beh=poseBeh, moved=poseH!=null&&Math.abs(poseH-s.H)>.05;
   if(moved){const H=clamp(poseH,s.win[0],s.win[1]); s={...s,H};}   // preview only: saddle moved inside its window. The pickup stays where the measured string put it
-  {const a=$('poseAct'),i=$('poseInt'); a.min=lastS?lastS.win[0]:s.win[0]; a.max=lastS?lastS.win[1]:s.win[1]; a.value=s.H; i.value=beh; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
-  $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line · string ${r1(s.H)}${moved?(s.H<=s.win[0]+.05?' (lowest)':s.H>=s.win[1]-.05?' (highest)':' (moved)'):''}`;
+  {const a=$('poseAct'),i=$('poseInt'),r=poseRange(s); a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
+  $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line${(r=>beh<=r.b0+.05?' (forward stop)':beh>=r.b1-.05?' (back stop)':'')(poseRange(s))} · string ${r1(s.H)}${moved?(s.H<=s.win[0]+.05?' (lowest)':s.H>=s.win[1]-.05?' (highest)':' (moved)'):''}`;
   const callouts=$('callouts').checked, n=s.n;
   const S=5, W=callouts?1100:1010, X0=W-410; const mx=u=>X0-u*S;
   const g=[];
@@ -799,7 +800,7 @@ function draw(s){
   if(m==='F'&&s.tele){
     d+=`M${mx(101.6)} ${back} V${clampY(ft+21.59*S)} H${mx(64.9)} V${y0} H${mx(-54.61)} V${clampY(ft+25.4*S)} H${mx(-58.42)} V${back} Z `; // T: no BOT 4 web, open from the top from 64.9 ahead (ET001T STEP)
   }else if(m==='F'){
-    d+=`M${mx(101.6)} ${back} V${clampY(ft+21.6*S)} H${mx(60.3)} V${clampY(ft+6.35*S)} H${mx(19.1)} L${mx(6.4)} ${clampY(ft+1.8*S)} V${y0} H${mx(-54.6)} V${clampY(ft+25.4*S)} H${mx(-58.4)} V${back} Z `; // one outline, ET001 F7 body route 2017e01 read 2026-10-30: BOT 3 101.6 to 60.3 ahead at 21.6, BOT 4 web to 19.1 at 6.35, chamfer to 1.8 at 6.4 ahead (TOP 2 front edge), TOP 2 rear wall 54.6 behind down to 25.4, BOT 2 large rear wall 58.4 behind (Clayton confirmed the step 2026-10-30)
+    d+=`M${mx(101.6)} ${back} V${clampY(ft+21.6*S)} H${mx(60.3)} V${clampY(ft+6.35*S)} H${mx(RULES.webEnd)} L${mx(6.4)} ${clampY(ft+RULES.webFront*S)} V${y0} H${mx(-54.6)} V${clampY(ft+25.4*S)} H${mx(-58.4)} V${back} Z `; // one outline, ET001 F7 body route 2017e01 read 2026-10-30: BOT 3 101.6 to 60.3 ahead at 21.6, BOT 4 web to 19.1 at 6.35, chamfer to 1.8 at 6.4 ahead (TOP 2 front edge), TOP 2 rear wall 54.6 behind down to 25.4, BOT 2 large rear wall 58.4 behind (Clayton confirmed the step 2026-10-30)
     // footplate recess ears sit at the cavity corners, off the centreline: inside the open BOT 3 cavity here, so not drawn as a separate cut
   }else{
     d+=`M${mx(97.79)} ${back} V${clampY(y0+12.7*S)} H${mx(50.8)} V${y0} H${mx(-57.15)} V${clampY(back-2.03*S)} H${mx(-60.33)} V${back} Z `; // ET001G STEP: ceiling 12.7 from 97.79 to 50.8 ahead, top opening 50.8 ahead to 57.15 behind, back cover recess 2.03 to 60.33 behind. Rosco method: the 46.33 floor routed out from the back, back cover over it (EverTune leaves the floor and chisels the undercut from the top)
@@ -817,9 +818,9 @@ function draw(s){
     // The route is cut out of the body properly: walls and floor only where there is wood, open where it breaks into the EverTune cavity.
     const isF=m==='F', meas=isF?s.pk!=null&&s.ph!=null:s.bz!=null&&s.ph!=null, pk=isF?(s.pk==null?RULES.pkClear:s.pk):(s.bz==null?RULES.gLongAt:s.bz)+3, phh=s.ph==null?PICKUPS.passive.h:s.ph, pa=s.pa, pd=Math.max(0,phh-pa), gm=s.gmax==null?9:s.gmax;
     const uB=pk-1, uN=pk+RULES.pkLen+1, dc=Math.min(Math.max(19,pd+2),T-3);
-    const ceil=isF?(u=>{const c=u<=6.4?0:u<19.1?1.8+(u-6.4)*(6.35-1.8)/12.7:u<=60.3?6.35:u<=101.6?21.6:1e9;return Math.max(0,c-R);})
+    const ceil=isF?(u=>{const c=u<=6.4?0:u<RULES.webEnd?RULES.webFront+(u-6.4)*(6.35-RULES.webFront)/(RULES.webEnd-6.4):u<=60.3?6.35:u<=101.6?21.6:1e9;return Math.max(0,c-R);})
       :(u=>u<=50.8?0:u<=97.79?12.7:1e9);   // G: open from the top back of 50.8 ahead, 12.7 ceiling to 97.79 (ET001G)
-    const wl='var(--wood-line)', yd=y0+dc*S, brk=isF?[19.1,60.3,101.6]:[50.8,97.79];
+    const wl='var(--wood-line)', yd=y0+dc*S, brk=isF?[RULES.webEnd,60.3,101.6]:[50.8,97.79];
     g.push(`<rect x="${mx(uN)}" y="${y0-1}" width="${mx(uB)-mx(uN)}" height="${dc*S+1}" fill="var(--draw)"/>`);
     for(const u of [uB,uN]) line(mx(u),y0,mx(u),y0+Math.min(dc,ceil(u+(u===uB?-.01:.01)))*S,wl,null,1.2);
     const bp=[uB,...brk,uN].filter(u=>u>=uB&&u<=uN).sort((a,b)=>a-b);
@@ -997,15 +998,29 @@ $('modelNote').addEventListener('click',e=>{if(e.target.id==='backRec')reset();}
 ['finish','hand','callouts','showmod'].forEach(id=>$(id).addEventListener('change',run));
 $('h').addEventListener('input',()=>{poseH=null;});
 $('poseReset').addEventListener('click',()=>{poseBeh=POSE0;poseH=null;run();});
-// Move the module from the two sliders. It goes as far toward the asked pose as the route allows, then slides along each axis; the sliders snap back to where it stopped.
+// Where the module can go in this body without touching the route: the action range that fits with the saddle at mid travel, then the intonation range that is clear at every one of those heights.
+// Inside that box any combination is fine, so the sliders never block each other. Worked out once per set of measurements.
+let rangeKey='', rangeVal=null;
+function poseRange(s){
+  const key=[s.fam,s.tele,s.T,s.R,s.B,s.cut,s.shim,s.win[0],s.win[1],s.pk,s.ph,s.pa].join('|');
+  if(key===rangeKey) return rangeVal;
+  const w0=s.win[0], w1=s.win[1], full={h0:w0,h1:w1,b0:-4,b1:RULES.behBack,free:true};
+  let v=full;
+  if(s.fam==='F'){
+    const hs=[]; for(let i=0;i<=10;i++){const h=w0+(w1-w0)*i/10; if(poseOK(s,POSE0,h)) hs.push(h);}
+    if(hs.length){
+      const h0=hs[0], h1=hs[hs.length-1], test=[h0,(h0*3+h1)/4,(h0+h1)/2,(h0+h1*3)/4,h1], ok=b=>test.every(h=>poseOK(s,b,h));
+      let b0=POSE0, b1=POSE0; while(b0-.1>=-4&&ok(Math.round((b0-.1)*10)/10)) b0=Math.round((b0-.1)*10)/10; while(b1+.1<=RULES.behBack+1e-9&&ok(Math.round((b1+.1)*10)/10)) b1=Math.round((b1+.1)*10)/10;
+      v={h0:Math.round(h0*10)/10,h1:Math.round(h1*10)/10,b0,b1,free:false};
+    }
+  }
+  rangeKey=key; rangeVal=v; return v;
+}
+// Move the module from the two sliders, anywhere inside the clear range.
 function movePose(nb,nh){
   if(!lastS) return;
-  const cb=poseBeh, ch=poseH==null?lastS.H:poseH;
-  nb=Math.round(clamp(nb,-8,RULES.behBack)*10)/10; nh=Math.round(clamp(nh,lastS.win[0],lastS.win[1])*10)/10;
-  if(poseOK(lastS,cb,ch)&&!poseOK(lastS,nb,nh)){
-    const adv=(b0,h0,b1,h1)=>{if(poseOK(lastS,b1,h1))return [b1,h1];let lo=0,hi=1;for(let i=0;i<6;i++){const t=(lo+hi)/2;if(poseOK(lastS,b0+(b1-b0)*t,h0+(h1-h0)*t))lo=t;else hi=t;}return [Math.round((b0+(b1-b0)*lo)*10)/10,Math.round((h0+(h1-h0)*lo)*10)/10];};
-    let q=adv(cb,ch,nb,nh); if(!poseOK(lastS,q[0],q[1])) q=[cb,ch]; q=adv(q[0],q[1],nb,q[1]); if(!poseOK(lastS,q[0],q[1])) q=[cb,ch]; const q2=adv(q[0],q[1],q[0],nh); if(poseOK(lastS,q2[0],q2[1])) q=q2; nb=q[0]; nh=q[1];}
-  poseBeh=nb; poseH=nh; draw(lastS);
+  const r=poseRange(lastS);
+  poseBeh=Math.round(clamp(nb,r.b0,r.b1)*10)/10; poseH=Math.round(clamp(nh,r.h0,r.h1)*10)/10; draw(lastS);
 }
 $('poseAct').addEventListener('input',e=>movePose(poseBeh,parseFloat(e.target.value)));
 $('poseInt').addEventListener('input',e=>movePose(parseFloat(e.target.value),poseH==null?lastS.H:poseH));
