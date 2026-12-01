@@ -901,7 +901,8 @@ function draw(s){
     // Action screw: vertical, under the stud on top of the housing, bearing on the flat piece behind the saddle. Fixed length: it stands 1.7 proud with the string at the top of the window, and sinks as the module is pressed down.
     const ua=-31.2, xa=mx(ua), FL=$('modphoto').checked?MOD_PHOTO.flat:MOD.flat, flatY=x=>{const a=x.pt(FL[0]),b=x.pt(FL[1]);return a[1]+(b[1]-a[1])*(xa-a[0])/(b[0]-a[0]);};   // the flat piece's top face, carried on as a straight line so the screw never drops off its end
     const tip=flatY(mxf), ref=flatY(modXf({...s,H:RULES.win.F[1]-RULES.poseDrop+R},{S,mx,y0,back,m,beh:POSE0})), len=ref-(ft-14.7*S), topY=tip-len, hy=ft-13*S;
-    if(topY<hy-1){hw(ft,[['M',-28.8,13],['L',-28.8,(ft-topY)/S],['L',-33.6,(ft-topY)/S],['L',-33.6,13]]); for(const k of [.5,1,1.4]){const yy=hy-k*S; if(yy>topY+1) line(mx(-28.8),yy,mx(-33.6),yy,'var(--metal-line)',null,.8);}}
+    if(topY<hy-1){let tt=''; for(let yy=hy-.35*S;yy>topY+.5;yy-=.7*S) tt+=`M${mx(-28.8)} ${yy.toFixed(1)}l${(4.8*S).toFixed(1)} ${(-.2*S).toFixed(1)}`;   // the part standing proud of the housing, drawn like the part below the faceplate: black set screw, threads
+      g.push(`<rect x="${mx(-28.8)}" y="${topY.toFixed(1)}" width="${4.8*S}" height="${(hy-topY).toFixed(1)}" fill="#2a2d33" stroke="var(--metal-line)" stroke-width=".8"/><path d="${tt}" fill="none" stroke="rgba(255,255,255,.38)" stroke-width=".6"/>`);}
     g.push(`<rect x="${mx(-28.8)}" y="${Math.max(topY,hy)}" width="${4.8*S}" height="${Math.max(0,tip-Math.max(topY,hy))}" fill="none" stroke="var(--metal-line)" stroke-width="1" stroke-dasharray="3 3"/>`);
     // Intonation screw: from the adjuster on the rear slope through the pivoting nut at the back of the module, outlined like the action screw
     const nut=mxf.pt(MOD.nut), kx=mx(-51.5-(12.4-5.7)*.5403), ky=ft-5.7*S, vx=nut[0]-kx, vy=nut[1]-ky, vl=Math.hypot(vx,vy)||1, ux=vx/vl, uy=vy/vl, hw2=1.3*S, ex=kx+ux*RULES.intLen*S, ey=ky+uy*RULES.intLen*S;   // fixed length: the screw does not grow, the nut travels along it
@@ -919,9 +920,9 @@ function draw(s){
     g.push(`<circle cx="${nut[0].toFixed(1)}" cy="${nut[1].toFixed(1)}" r="3.2" fill="var(--metal)" stroke="var(--metal-line)" stroke-width="1"/>`);
   }
   // window band just ahead of the saddle
-  const wy1=y0-w[1]*S, wy2=y0-w[0]*S;
+  const tr=poseRange(s), wt=[tr.h0,tr.h1], wy1=y0-wt[1]*S, wy2=y0-wt[0]*S;   // the box is the Action slider's travel on this guitar, so the string sits on its top edge with the slider at the top and on its bottom edge at the bottom
   rect(mx(9),wy1,6*S,wy2-wy1,'var(--ok-soft)','var(--ok)',{op:.9});line(mx(9),(wy1+wy2)/2,mx(3),(wy1+wy2)/2,'var(--ok)','3 2',1.5);
-  txt(mx(6),wy1-3,`max ${r1(w[1])}`,{s:9,c:'var(--ok)',a:'middle'});txt(mx(6),wy2+8.5,`min ${r1(w[0])}`,{s:9,c:'var(--ok)',a:'middle'});   // centred on the window box; small and tight so the lower one clears the faceplate lip
+  txt(mx(6),wy1-3,`max ${r1(wt[1])}`,{s:9,c:'var(--ok)',a:'middle'});txt(mx(6),wy2+8.5,`min ${r1(wt[0])}`,{s:9,c:'var(--ok)',a:'middle'});   // centred on the window box; small and tight so the lower one clears the faceplate lip
   // rear riser, footplate, through pocket
   if(m==='F'){
     const FTpx=RULES.footThk*S, fpTop=back-s.cut*S+s.shim*S, fpL=mx(101.6), fpR=mx(76.2);
@@ -1051,7 +1052,7 @@ let rangeKey='', rangeVal=null;
 function poseRange(s){
   const key=[s.fam,s.tele,s.T,s.R,s.B,s.cut,s.shim,s.win[0],s.win[1],s.pk,s.ph,s.pa].join('|');
   if(key===rangeKey) return rangeVal;
-  const w0=s.win[0]-RULES.poseDrop, w1=s.win[1]-RULES.poseDrop, full={h0:w0,h1:w1,b0:-4,b1:RULES.behBack,free:true};
+  const dr=s.fam==='F'?RULES.poseDrop:0, w0=s.win[0]-dr, w1=s.win[1]-dr, full={h0:w0,h1:w1,b0:-4,b1:RULES.behBack,free:true};
   let v=full;
   if(s.fam==='F'){
     const hs=[]; for(let i=0;i<=10;i++){const h=w0+(w1-w0)*i/10; if(poseOK(s,POSE0,h)) hs.push(h);}
