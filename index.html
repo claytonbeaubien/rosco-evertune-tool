@@ -392,7 +392,8 @@ const RULES={
   pkMin:23.3, pkClear:24.3, pdClear:11, pdMax:18, notch:[7,11], // RG 2026-11-26: scale line to bridge pickup body edge (F front 10.3 + 13 / + 14); module depth below the body top past the notch, worst / best; notch depth high / low action
   webFront:2.0, webEnd:29.3,               // RG web relief (Clayton 2026-11-30): about 2 mm left at the bridge edge of the web, underside filed parallel with the modules (about 0.19 mm per mm) until it meets the 6.35 web, 29.3 ahead. EverTune's template chamfer is 1.8 at the edge to 6.35 at 19.1
   intLen:20,                               // intonation screw length drawn, mm (guess from Clayton's sketch, to measure)
-  lipIn:7.0, behBack:13.5,                 // F faceplate front lip, inner face, mm ahead of the scale line (ET001 F&T overall profile). Forward stop is the saddle toe on it (Clayton 2026-11-30). Back limit read off the ET sheet; the route wall usually stops it first
+  lipIn:3.0, behBack:13.5,                 // RG derived 2026-12-01, to measure: front edge of the saddle slot in the faceplate, mm ahead of the scale line. Clayton: on a real bridge the saddle runs forward until its toe touches the faceplate.
+                                           // The toe is 3.9 ahead of the string contact, and the contact at the forward stop sits about 0.9 behind the line (EverTune's sheet 0.6; the foot then clears the back cavity's front wall by 1 mm; the notch lands where the 2026-11-26 pickup test put it). So the slot front is about 3.0. The side profile on ET001 only shows a 1.4 mm rim there, not the slot
   pkLen:38, pkGap:3, gapNorm:4, gapWide:6, gapMin:1,   // RG (Clayton 2026-11-30): pickup to string gap, usually 1 to 4, up to 5 or 6 for some clients, never under 1
   room:23.9, roomNotch:19.9, modSlope:0.2325,          // RG derived: string at the F floor (8.9) down to the module at lowest action with the saddle forward (11 worst + 4 of action = 15 below the top), so pickup height + gap must stay under 23.9 at 23.3. Over the notch: 19.9. Module falls away 3 mm over 12.9 toward the neck
                        // drawing only: humbucker body along the string; pickup top assumed 3 under the string until measured
@@ -752,6 +753,7 @@ function poseOK(s,beh,H){
   const inside=(u,z)=>{let on=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&u<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])on=!on;}return on;};
   const far=(u,z)=>{let m=1e9;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j],vx=b[0]-a[0],vy=b[1]-a[1],t=clamp(((u-a[0])*vx+(z-a[1])*vy)/(vx*vx+vy*vy||1),0,1);m=Math.min(m,Math.hypot(u-a[0]-t*vx,z-a[1]-t*vy));}return m;};
   const x=modXf({...s,H},{S:1,mx:u=>-u,y0:0,back:T,m:'F',beh,noArt:1});
+  if(-x.pt(MOD.toe)[0]>RULES.lipIn+.05) return false;   // forward stop: the saddle toe meets the front of the saddle slot in the faceplate
   for(const sp of x.subs)for(let i=0;i<sp.length;i++){const u=-sp[i][0],z=sp[i][1];
     if(inside(u,z)) continue; if(cav&&u>=cav[0]&&u<=cav[1]&&z<=cav[2]) continue; if(far(u,z)>.3) return false;}
   return true;
@@ -852,7 +854,7 @@ function draw(s){
       const pt=u=>3.9+(58.4-u)*(1.9/34.7);
       for(let i=0;i<6;i++){const u=49.6-i*3.38;hw(ft,[['M',u+1.4,pt(u+1.4)],['L',u+1.4,pt(u+1.4)+.55],['L',u-1.4,pt(u-1.4)+.55],['L',u-1.4,pt(u-1.4)]],'var(--metal)','var(--metal-line)',{w:.8});}
     }
-    hw(ft,[['M',10.3,0],['L',10.3,6.2],['Q',10.3,7,9.5,7],['L',7.9,7],['Q',7.2,7,7.1,6.3],['L',7,5.6],['L',-27,5.6],['L',-27,12],['Q',-27,13,-28,13],['L',-50.4,13],['Q',-51.2,13,-51.5,12.4],['L',-58.2,0]]);
+    hw(ft,[['M',10.3,0],['L',10.3,6.2],['Q',10.3,7,9.5,7],['L',RULES.lipIn+.9,7],['Q',RULES.lipIn+.2,7,RULES.lipIn+.1,6.3],['L',RULES.lipIn,5.6],['L',-27,5.6],['L',-27,12],['Q',-27,13,-28,13],['L',-50.4,13],['Q',-51.2,13,-51.5,12.4],['L',-58.2,0]]);
     hl(ft,[['M',10,4.2],['L',-26.6,4.2]]);                       // side fillet
     hl(ft,[['M',-27,11.6],['L',-51.9,11.6]]);                    // top chamfer edge
     hl(ft,[['M',-27,6.7],['L',-54.6,6.7]]);                      // housing parting line
