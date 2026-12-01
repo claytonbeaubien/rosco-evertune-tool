@@ -384,6 +384,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 const RULES={
   gateStack:53, fThreshold:13,
   win:{F:[8.9,13.5],G:[14.5,19.2]},
+  poseDrop:1.4,                            // RG estimate (Clayton 2026-12-01, not measured): the Action slider's travel sits this far below EverTune's published string window, so the string nearly reaches the faceplate bar (7.0) at the bottom. Preview only, verdicts stay on the published window. MEASURE_LIST 24
   fMinBody:44.45, footFloor:1.27, footTol:1.0, footThk:1.0, // footplate thickness, measured 1 mm, Clayton confirmed 2026-10-30
   topRiserMax:6, topRiserWarn:5, rearRiserMax:6, hMax:19.5, fMid:11.2, riserFree:12.5,   // RG (Clayton 2026-11-30): no top riser unless it is needed. Up to 12.5 the string is still 1 mm under the F ceiling, so no riser
  
@@ -796,9 +797,9 @@ function drawModule(g,x){
 function draw(s){
   {const r=poseRange(s); poseBeh=clamp(poseBeh,r.b0,r.b1);}
   const beh=poseBeh, moved=poseH!=null&&Math.abs(poseH-s.H)>.05;
-  if(moved){const H=clamp(poseH,s.win[0],s.win[1]); s={...s,H};}   // preview only: saddle moved inside its window. The pickup stays where the measured string put it
+  if(moved){const r=poseRange(s), H=clamp(poseH,r.h0,r.h1); s={...s,H};}   // preview only: saddle moved inside its window. The pickup stays where the measured string put it
   {const a=$('poseAct'),i=$('poseInt'),r=poseRange(s); a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
-  $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line${(r=>beh<=r.b0+.05?' (forward stop)':beh>=r.b1-.05?' (back stop)':'')(poseRange(s))} · string ${r1(s.H)}${moved?(s.H<=s.win[0]+.05?' (lowest)':s.H>=s.win[1]-.05?' (highest)':' (moved)'):''}`;
+  $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line${(r=>beh<=r.b0+.05?' (forward stop)':beh>=r.b1-.05?' (back stop)':'')(poseRange(s))} · string ${r1(s.H)}${moved?(s.H<=poseRange(s).h0+.05?' (lowest)':s.H>=poseRange(s).h1-.05?' (highest)':' (moved)'):''}`;
   const callouts=$('callouts').checked, n=s.n;
   const S=5, W=callouts?1100:1010, X0=W-410; const mx=u=>X0-u*S;
   const g=[];
@@ -1036,7 +1037,7 @@ let rangeKey='', rangeVal=null;
 function poseRange(s){
   const key=[s.fam,s.tele,s.T,s.R,s.B,s.cut,s.shim,s.win[0],s.win[1],s.pk,s.ph,s.pa].join('|');
   if(key===rangeKey) return rangeVal;
-  const w0=s.win[0], w1=s.win[1], full={h0:w0,h1:w1,b0:-4,b1:RULES.behBack,free:true};
+  const w0=s.win[0]-RULES.poseDrop, w1=s.win[1]-RULES.poseDrop, full={h0:w0,h1:w1,b0:-4,b1:RULES.behBack,free:true};
   let v=full;
   if(s.fam==='F'){
     const hs=[]; for(let i=0;i<=10;i++){const h=w0+(w1-w0)*i/10; if(poseOK(s,POSE0,h)) hs.push(h);}
