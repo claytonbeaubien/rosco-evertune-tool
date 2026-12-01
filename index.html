@@ -699,7 +699,7 @@ function sheet(s,vs){
     <h2>Flags</h2>${flags.length?`<ul>${flags.map(v=>`<li class="flag-${v.c}"><b>${plain(v.h)}:</b> ${plain(v.p)}</li>`).join('')}</ul>`:'<p>None.</p>'}
     <h2>Before routing</h2><table class="sq"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c5"></colgroup>
       ${seq('prep').map(([r,i])=>`<tr><td><span class="box${done(id(r))?' on':''}"></span></td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td>${r.note}</td></tr>`).join('')}</table>
-    <div class="sec"><h2>Section at the centreline</h2>${$('svg').outerHTML.replace('id="svg"','').replace(/id="(wood|riserhatch|modclip|rodclip|scrclip3|scrclip2|scrclip)"/g,'id="p-$1"').replace(/url\(#(wood|riserhatch|modclip|rodclip|scrclip3|scrclip2|scrclip)\)/g,'url(#p-$1)')}</div>
+    <div class="sec"><h2>Section at the centreline</h2>${$('svg').outerHTML.replace('id="svg"','').replace(/id="(wood|riserhatch|modclip|rodclip|scrclip3|scrclip2|scrclip|scrmask)"/g,'id="p-$1"').replace(/url\(#(wood|riserhatch|modclip|rodclip|scrclip3|scrclip2|scrclip|scrmask)\)/g,'url(#p-$1)')}</div>
     <div class="pgbreak"><div class="mini"><span><b>${esc(s.job||'Job ____')}</b>${s.client?' · '+esc(s.client):''}${s.guitar?' · '+esc(s.guitar):''}</span><span>${name} · body ${r1(s.T)}${s.R?` + ${r1(s.R)} riser`:''} mm</span></div>
     <h2>Routing · set the router to the bold number</h2><table class="sq rt"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><tr><th></th><th>#</th><th>Step</th><th style="text-align:right">Router setting, mm</th><th>Note</th></tr>
       ${seq('route').map(([r,i])=>`<tr class="${r.skip?'skip':''}${r.cutrow?' cut':''}"><td>${r.skip?'':`<span class="box${done(id(r))?' on':''}"></span>`}</td><td>${i+1}</td><td><b>${r.k}</b> ${r.a}</td><td class="set">${r.set}</td><td class="nt">${r.note}</td></tr>`).join('')}</table>
@@ -775,12 +775,15 @@ MOD.saddle="M1702.8 443.3 1703.3 443.9 1704.5 443.6 1714.0 438.0 1716.9 437.4 17
 function drawSaddle(g,x,ok){
   g.push(`<path d="M${MOD.sadP.map(p=>{const q=x.pt(p);return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')} Z" fill="${ok?'var(--metal)':'var(--bad-soft)'}" stroke="${ok?'var(--metal-line)':'var(--bad)'}" stroke-width="1.2" stroke-linejoin="round"/>`);
 }
+function photoTag(x){   // the cut-out photo, placed like the line art: foot on the footplate, crown on the string
+  const m=x.sc*MOD_PHOTO.k, c=Math.cos(x.th), sn=Math.sin(x.th), ex=(MOD_PHOTO.ox-MOD.bot[0])*x.sc, ey=(MOD_PHOTO.oy-MOD.bot[1])*x.sc;
+  return `<image href="${MOD_PHOTO.src}" width="${MOD_PHOTO.w}" height="${MOD_PHOTO.h}" transform="matrix(${(c*m).toFixed(5)} ${(sn*m).toFixed(5)} ${(-sn*m).toFixed(5)} ${(c*m).toFixed(5)} ${(x.tx+c*ex-sn*ey).toFixed(2)} ${(x.ty+sn*ex+c*ey).toFixed(2)})"/>`;
+}
 function drawModule(g,x){
   // What you see is EverTune's line art, which is right everywhere except the front steps and the saddle. Those two come from the trace: the art's steps are blanked and the real ones drawn
   // in the same line weight with square corners; the saddle is drawn separately. The traced hull itself is never drawn, it only does the clearance tests.
   if(!x.art) return;
-  if($('modphoto').checked){const m=x.sc*MOD_PHOTO.k, c=Math.cos(x.th), sn=Math.sin(x.th), ex=(MOD_PHOTO.ox-MOD.bot[0])*x.sc, ey=(MOD_PHOTO.oy-MOD.bot[1])*x.sc;
-    g.push(`<image href="${MOD_PHOTO.src}" width="${MOD_PHOTO.w}" height="${MOD_PHOTO.h}" transform="matrix(${(c*m).toFixed(5)} ${(sn*m).toFixed(5)} ${(-sn*m).toFixed(5)} ${(c*m).toFixed(5)} ${(x.tx+c*ex-sn*ey).toFixed(2)} ${(x.ty+sn*ex+c*ey).toFixed(2)})"/>`); return;}
+  if($('modphoto').checked){g.push(photoTag(x)); return;}
   const P=sp=>'M'+sp.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')+'Z';
   g.push(`<clipPath id="modclip"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z ${P(MOD.cut.map(x.pt))} ${P(MOD.cutR.map(x.pt))} ${P(MOD.cutT.map(x.pt))}"/></clipPath>`);
   g.push(`<path d="${x.art.map(P).join('')}" fill="var(--metal-line)" fill-rule="evenodd" opacity=".9" clip-path="url(#modclip)"/>`);
@@ -859,6 +862,7 @@ function draw(s){
     g.push(`<rect x="${xL}" y="${yT}" width="${xR-xL}" height="${phh*S}" rx="2" fill="var(--metal)" fill-opacity=".55" stroke="${pc}" stroke-width="1.8" ${meas?'':'stroke-dasharray="5 4"'}/>`);
     txt((xL+xR)/2,yT-6,!meas?`bridge pickup, ${isF?'position':'bezel'} not measured yet`:isF?`pickup at ${r1(pk)}, ${r1(s.pg)} under the string`:`pickup, ${r1(s.pg)} under the string (clearance not checked on a G)`,{s:10,a:'middle',c:isF?pc:'var(--mute)'});
   }
+  const gMod=g.length;   // where the module starts in the drawing order, so a screw can be slipped in behind it
   if($('showmod').checked){drawModule(g,mxf); if(hit){g.push(`<path d="${hit.d}" fill="var(--bad)" fill-opacity=".8" stroke="var(--bad)" stroke-width="1"/>`);txt(hit.x,hit.y+13,`contact, ${r1(hit.deep)} mm`,{s:11,a:'middle',c:'var(--bad)',w:700});}
     const ww=RULES.win[m].map(v=>v+(m==='F'?R:0)); if(!$('modphoto').checked) drawSaddle(g,mxf,s.H>=ww[0]&&s.H<=ww[1]);}   // saddle behind the faceplate, only the part through the window shows
   txt(mx(uL)+6,back-6,`body ${r1(T)}`,{c:'var(--ink)',s:11});
@@ -906,8 +910,12 @@ function draw(s){
     {const dk='#2a2d33', thc='rgba(255,255,255,.38)', ip=`M${(kx-uy*hw2).toFixed(1)} ${(ky+ux*hw2).toFixed(1)} L${(ex-uy*hw2).toFixed(1)} ${(ey+ux*hw2).toFixed(1)} L${(ex+uy*hw2).toFixed(1)} ${(ey-ux*hw2).toFixed(1)} L${(kx+uy*hw2).toFixed(1)} ${(ky-ux*hw2).toFixed(1)} Z`;
       let it='', at=''; for(let t=.3*S;t<RULES.intLen*S;t+=.6*S){const cx=kx+ux*t, cy=ky+uy*t; it+=`M${(cx-uy*hw2+ux*.2*S).toFixed(1)} ${(cy+ux*hw2+uy*.2*S).toFixed(1)}L${(cx+uy*hw2).toFixed(1)} ${(cy-ux*hw2).toFixed(1)}`;}
       for(let yy=ft+.35*S;yy<tip-.5;yy+=.7*S) at+=`M${mx(-28.8)} ${yy.toFixed(1)}l${(4.8*S).toFixed(1)} ${(-.2*S).toFixed(1)}`;
-      g.push(`<clipPath id="scrclip"><rect x="-999" y="${ft}" width="9999" height="9999"/></clipPath><clipPath id="scrclip2"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z M${mxf.subs[0].map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')}Z"/></clipPath><g clip-path="url(#scrclip)"><g clip-path="url(#scrclip2)"><path d="${ip}" fill="${dk}" stroke="var(--metal-line)" stroke-width=".8" stroke-linejoin="round"/><path d="${it}" fill="none" stroke="${thc}" stroke-width=".6"/></g><clipPath id="scrclip3"><path d="M${mxf.subs[0].map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')}Z"/></clipPath><path d="${ip}" fill="none" stroke="#e8eaee" stroke-width="1.1" stroke-dasharray="3 3" clip-path="url(#scrclip3)"/>`
-        +(tip>ft+.5?`<rect x="${mx(-28.8)}" y="${ft}" width="${4.8*S}" height="${(tip-ft).toFixed(1)}" fill="${dk}" stroke="var(--metal-line)" stroke-width=".8"/><path d="${at}" fill="none" stroke="${thc}" stroke-width=".6"/>`:'')+`</g>`);}
+      const clipFt=`<clipPath id="scrclip"><rect x="-999" y="${ft}" width="9999" height="9999"/></clipPath>`, body=`<path d="${ip}" fill="${dk}" stroke="var(--metal-line)" stroke-width=".8" stroke-linejoin="round"/><path d="${it}" fill="none" stroke="${thc}" stroke-width=".6"/>`, hp=`M${mxf.subs[0].map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')}Z`;
+      const act=tip>ft+.5?`<g clip-path="url(#scrclip)"><rect x="${mx(-28.8)}" y="${ft}" width="${4.8*S}" height="${(tip-ft).toFixed(1)}" fill="${dk}" stroke="var(--metal-line)" stroke-width=".8"/><path d="${at}" fill="none" stroke="${thc}" stroke-width=".6"/></g>`:'';
+      if($('modphoto').checked){   // photo: the screw goes in behind the picture, so the module's real edge hides it; the dotted outline shows only where the picture covers it
+        g.splice(gMod,0,`${clipFt}<g clip-path="url(#scrclip)">${body}</g>`);
+        g.push(`<mask id="scrmask" mask-type="alpha" style="mask-type:alpha">${photoTag(mxf)}</mask><g clip-path="url(#scrclip)"><path d="${ip}" fill="none" stroke="#e8eaee" stroke-width="1.1" stroke-dasharray="3 3" mask="url(#scrmask)"/></g>${act}`);
+      }else g.push(`${clipFt}<clipPath id="scrclip2"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z ${hp}"/></clipPath><clipPath id="scrclip3"><path d="${hp}"/></clipPath><g clip-path="url(#scrclip)"><g clip-path="url(#scrclip2)">${body}</g><path d="${ip}" fill="none" stroke="#e8eaee" stroke-width="1.1" stroke-dasharray="3 3" clip-path="url(#scrclip3)"/></g>${act}`);}
     g.push(`<circle cx="${nut[0].toFixed(1)}" cy="${nut[1].toFixed(1)}" r="3.2" fill="var(--metal)" stroke="var(--metal-line)" stroke-width="1"/>`);
   }
   // window band just ahead of the saddle
