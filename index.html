@@ -839,7 +839,7 @@ function draw(s){
   g.push(`<path d="${d}" fill="url(#wood)" stroke="var(--wood-line)" stroke-width="1.2" fill-rule="evenodd"/>`);
   if(s.B>0){const ca=m==='F'?[101.6,-58.4]:[97.79,-60.33];   // with a back cover riser the cavity runs open down to the backplate, so the line across it at the body's back face is painted out
     g.push(`<line x1="${mx(ca[0])+.8}" y1="${back}" x2="${mx(ca[1])-.8}" y2="${back}" stroke="var(--draw,#fff)" stroke-width="2.6"/>`);}
-  let hit=null;
+  let hit=null, pkEdge=null;
   if(m==='F'&&s.tele){
     // Tele bridge single coil hanging from the plate into the open T pocket (drawing only: about 18 tall with its base plate; slanted, so long at the centreline)
     const tb=ft-2.8*S;
@@ -860,14 +860,15 @@ function draw(s){
     for(let i=0;i<bp.length-1;i++){const a=bp[i],b=bp[i+1]; if(ceil((a+b)/2)>dc) line(mx(a),yd,mx(b),yd,wl,null,1.2);}
     for(const u of brk) if(u>uB&&u<uN){const c1=ceil(u-.01),c2=ceil(u+.01),lo=Math.min(c1,c2),hi=Math.min(Math.max(c1,c2),T); if(hi>dc&&lo<dc) line(mx(u),yd,mx(u),y0+hi*S,wl,null,1.2);}
     // where the pickup and the module share space in this pose (F only, the module is calibrated to the bench there)
-    const xL=mx(pk+RULES.pkLen), xR=mx(pk), yT=y0-pa*S, yB=yT+phh*S;
+    const xL=mx(pk+RULES.pkLen), xR=mx(pk), yT=y0-pa*S, yB=yT+phh*S; pkEdge=pk;
     if(isF&&$('showmod').checked){const up=[],dn=[];let deep=0;
       for(let X=xL;X<=xR+.01;X+=1.5){const t=mxf.top(Math.min(X,xR)); if(t<yB-.5){up.push([Math.min(X,xR),Math.max(t,yT)]);dn.push([Math.min(X,xR),yB]);deep=Math.max(deep,(yB-Math.max(t,yT))/S);}}
       if(up.length>1) hit={d:'M'+up.concat(dn.reverse()).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')+'Z',deep,x:(up[0][0]+up[up.length-1][0])/2,y:yB};}
     const pc=!isF?'var(--metal-line)':!meas?'var(--mute)':hit||gm<s.pg||gm<RULES.gapMin?'var(--bad)':gm<RULES.gapNorm||s.pk<RULES.pkMin?'var(--warn)':'var(--ok)';
     g.push(`<rect x="${xL}" y="${yT}" width="${xR-xL}" height="${phh*S}" rx="2" fill="var(--metal)" fill-opacity=".55" stroke="${pc}" stroke-width="1.8" ${meas?'':'stroke-dasharray="5 4"'}/>`);
-    {const l=!meas?[`pickup ${isF?'position':'bezel'}`,'not measured']:isF?[`pickup at ${r1(pk)}`,`${r1(s.pg)} under the string`]:[`${r1(s.pg)} under the string`,'not checked on a G'], o={s:9.5,a:'middle',c:isF?pc:'var(--mute)'};   // inside the pickup, so the space above it stays clear
-      txt((xL+xR)/2,yT+15,l[0],o); txt((xL+xR)/2,yT+27,l[1],o);}
+    {const o={s:9.5,a:'middle',c:isF?pc:'var(--mute)'}, cy=(yT+yB)/2+3.5;   // inside the pickup, so the space above it stays clear
+      if(meas&&isF){txt(xR-6,cy,r1(pk),{...o,s:11,a:'end',w:600}); txt(xL+6,yT+14,r1(s.pg),{...o,s:11,a:'start',w:600});}   // right: scale line to the pickup edge. Left, up by the top face: pickup top to the string
+      else{const l=!meas?[`pickup ${isF?'position':'bezel'}`,'not measured']:[`${r1(s.pg)} under the string`,'not checked on a G']; txt((xL+xR)/2,yT+15,l[0],o); txt((xL+xR)/2,yT+27,l[1],o);}}
   }
   const gMod=g.length;   // where the module starts in the drawing order, so a screw can be slipped in behind it
   if($('showmod').checked){drawModule(g,mxf); if(hit){g.push(`<path d="${hit.d}" fill="var(--bad)" fill-opacity=".8" stroke="var(--bad)" stroke-width="1"/>`);txt(hit.x,hit.y+13,`contact, ${r1(hit.deep)} mm`,{s:11,a:'middle',c:'var(--bad)',w:700});}
@@ -928,8 +929,8 @@ function draw(s){
   }
   // window band just ahead of the saddle
   const tr=poseRange(s), wt=[tr.h0,tr.h1], wy1=y0-wt[1]*S, wy2=y0-wt[0]*S;   // the box is the Action slider's travel on this guitar, so the string sits on its top edge with the slider at the top and on its bottom edge at the bottom
-  const bx=m==='F'&&!s.tele?11.8:m==='G'?(s.M.long?20.2:13.7)+1.5:3;   // right edge of the box, mm ahead of the scale line: just ahead of the bridge's front edge (the Tele plate runs too far forward, so it stays put there)
-  rect(mx(bx+6),wy1,6*S,wy2-wy1,'var(--ok-soft)','var(--ok)',{op:.9});line(mx(bx+6),(wy1+wy2)/2,mx(bx),(wy1+wy2)/2,'var(--ok)','3 2',1.5);
+  const brF=m==='F'?10.3:(s.M.long?20.2:13.7), bx=s.tele?3:pkEdge!=null&&pkEdge-brF>=6?(pkEdge+brF)/2-3:brF+1.5;   // centred between the pickup and the bridge's front edge when there is room;   // right edge of the box, mm ahead of the scale line: just ahead of the bridge's front edge (the Tele plate runs too far forward, so it stays put there)
+  rect(mx(bx+6),wy1,6*S,wy2-wy1,'var(--ok-soft)','none',{op:.9}); line(mx(bx+6),wy1,mx(bx),wy1,'var(--ok)',null,1.3); line(mx(bx+6),wy2,mx(bx),wy2,'var(--ok)',null,1.3); line(mx(bx+6),(wy1+wy2)/2,mx(bx),(wy1+wy2)/2,'var(--ok)','3 2',1.3);   // no side lines: top, middle and bottom of the travel on a pale band
   txt(mx(bx+3),wy1-3,`max ${r1(wt[1])}`,{s:9,c:'var(--ok)',a:'middle'});txt(mx(bx+3),wy2+8.5,`min ${r1(wt[0])}`,{s:9,c:'var(--ok)',a:'middle'});   // centred on the window box; small and tight so the lower one clears the faceplate lip
   // rear riser, footplate, through pocket
   if(m==='F'){
