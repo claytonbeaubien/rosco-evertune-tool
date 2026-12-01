@@ -101,8 +101,14 @@ details.fold[open]>summary{margin-bottom:10px}
 .v.rec p{font-size:15px}
 .v.rec .alt{margin-top:6px;font-size:13px;color:var(--mute)}
 .drawing{overflow-x:auto;--draw:var(--panel)}
-.modhandle{cursor:move;touch-action:none}
-.sh .modhandle{display:none}
+.drawwrap{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:6px 8px;align-items:center}
+.pose.act span{writing-mode:vertical-lr;transform:rotate(180deg)}
+.pose{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.pose input{accent-color:var(--accent);margin:0}
+.pose.act{flex-direction:column;grid-column:2;grid-row:1}
+.pose.act input{writing-mode:vertical-lr;direction:rtl;width:22px;height:170px}
+.pose.int{grid-column:1;grid-row:2;justify-self:end;margin-right:6%}
+.pose.int input{width:240px;max-width:50vw}
 #printMsg{display:none;margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid var(--bad);background:var(--bad-soft);color:var(--ink);font-size:13px}
 #printMsg.on{display:block}
 table.seq tr.phase td{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:14px;border-bottom:1px solid var(--accent)}
@@ -329,7 +335,11 @@ footer ul{margin:6px 0 0;padding-left:18px}
 
 <section class="panel">
   <h2 style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Section at the centreline</span><span style="display:inline-flex;gap:14px"><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="callouts"> depth callouts</label><span id="sadV" style="font-family:var(--mono);font-size:11px;text-transform:none;letter-spacing:0;font-weight:500;align-self:center"></span><button type="button" class="auto" id="poseReset" title="Back to the measured string height, saddle mid travel">Reset module</button><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="showmod" checked> module</label></span></h2>
-  <div class="drawing"><svg id="svg" viewBox="0 0 1000 560" role="img" aria-label="Side view of the body with F and G saddle windows"></svg></div>
+  <div class="drawwrap">
+    <div class="drawing"><svg id="svg" viewBox="0 0 1000 560" role="img" aria-label="Side view of the body with F and G saddle windows"></svg></div>
+    <label class="pose act" id="actWrap"><span>Action</span><input type="range" id="poseAct" min="8.9" max="13.5" step="0.1" value="11" aria-label="Action: string height on the saddle"></label>
+    <label class="pose int" id="intWrap"><span>Intonation</span><input type="range" id="poseInt" min="-4" max="13.5" step="0.1" value="7" aria-label="Intonation: saddle position"></label>
+  </div>
   <div class="legend"><span class="lw">Body section</span><span class="lr">Riser (Rosco part)</span><span class="lm">EverTune hardware</span><span class="lo">Saddle window, E strings</span><span class="lt">Target string height</span></div>
 </section>
 
@@ -656,7 +666,7 @@ function depths(s){
 
 // Print-only bench sheet: specs, parts to make, flags, the sequence with tick boxes, the section, notes.
 let lastS=null,lastV=[];
-// Module pose in the section, set by dragging the handle on the module: saddle position behind the scale line, and string height (null = as measured). Preview only, never saved or used by the verdicts.
+// Module pose in the section, set by the Action and Intonation sliders beside the drawing: saddle position behind the scale line, and string height (null = as measured). Preview only, never saved or used by the verdicts.
 const POSE0=7; let poseBeh=POSE0, poseH=null, drag=null;
 function sheet(s,vs){
   if(!s) return;
@@ -762,6 +772,7 @@ function drawModule(g,x){
 function draw(s){
   const beh=poseBeh, moved=poseH!=null&&Math.abs(poseH-s.H)>.05;
   if(moved){const H=clamp(poseH,s.win[0],s.win[1]); s={...s,H};}   // preview only: saddle moved inside its window. The pickup stays where the measured string put it
+  {const a=$('poseAct'),i=$('poseInt'); a.min=lastS?lastS.win[0]:s.win[0]; a.max=lastS?lastS.win[1]:s.win[1]; a.value=s.H; i.value=beh; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
   $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line · string ${r1(s.H)}${moved?(s.H<=s.win[0]+.05?' (lowest)':s.H>=s.win[1]-.05?' (highest)':' (moved)'):''}`;
   const callouts=$('callouts').checked, n=s.n;
   const S=5, W=callouts?1100:1010, X0=W-410; const mx=u=>X0-u*S;
@@ -919,8 +930,6 @@ function draw(s){
   // stack line under the section. The plan view is the bridge photo below the drawing now.
   const secBottom=back+Math.max(s.B,0)*S+(s.B>0?52:40);
   txt(mx(uL),secBottom+8,`stack: body ${r1(s.T)} + back cover riser ${r1(s.B)} + string ${r1(s.H)} = ${r1(s.stack)} mm, gate > 53.`,{s:11,c:s.stack>53?'var(--ok)':'var(--bad)'});
-  if($('showmod').checked){const hp=mxf.pt(MOD.grip), a=7, b=3;   // drag handle on the module body
-    g.push(`<g class="modhandle" transform="translate(${hp[0].toFixed(1)} ${hp[1].toFixed(1)})"><title>Drag to move the saddle: left and right is intonation, up and down is action</title><circle r="14" fill="var(--accent)" stroke="var(--draw)" stroke-width="2"/><path d="M0 ${-a-3} L${b+1} ${-a+1} H1.3 V-1.3 H${a-1} V${-b-1} L${a+3} 0 L${a-1} ${b+1} V1.3 H1.3 V${a-1} H${b+1} L0 ${a+3} L${-b-1} ${a-1} H-1.3 V1.3 H${-a+1} V${b+1} L${-a-3} 0 L${-a+1} ${-b-1} V-1.3 H-1.3 V${-a+1} H${-b-1} Z" fill="var(--accent-ink)"/></g>`);}
   const mis=missing(s);
   if(mis.length){const t='Example numbers. Fill in the required fields.', bw=t.length*7.3+30;
     g.push(`<rect x="${W-bw-16}" y="14" width="${bw}" height="26" rx="13" fill="var(--draw)" stroke="var(--accent)" stroke-width="1.2"/>`);txt(W-bw/2-16,31,t,{s:11.5,a:'middle',c:'var(--accent)',w:600});}
@@ -987,19 +996,19 @@ $('modelNote').addEventListener('click',e=>{if(e.target.id==='backRec')reset();}
 ['finish','hand','callouts','showmod'].forEach(id=>$(id).addEventListener('change',run));
 $('h').addEventListener('input',()=>{poseH=null;});
 $('poseReset').addEventListener('click',()=>{poseBeh=POSE0;poseH=null;run();});
-{const sv=$('svg'), stop=()=>{if(drag){drag=null;if(lastS)sheet(lastS,lastV);}};
- sv.addEventListener('pointerdown',e=>{if(!lastS||!e.target.closest||!e.target.closest('.modhandle'))return;e.preventDefault();
-   drag={x:e.clientX,y:e.clientY,k:sv.viewBox.baseVal.width/sv.getBoundingClientRect().width/5,beh:poseBeh,H:poseH==null?lastS.H:poseH};
-   drag.held=poseOK(lastS,drag.beh,drag.H);   // only hold the module to the route if it starts clear of it
-   try{sv.setPointerCapture(e.pointerId);}catch(_){}});
- sv.addEventListener('pointermove',e=>{if(!drag)return;
-   let nb=Math.round(clamp(drag.beh+(e.clientX-drag.x)*drag.k,-8,RULES.behBack)*10)/10, nh=Math.round(clamp(drag.H-(e.clientY-drag.y)*drag.k,lastS.win[0],lastS.win[1])*10)/10;
-   const cb=poseBeh, ch=poseH==null?lastS.H:poseH;
-   if(drag.held&&!poseOK(lastS,nb,nh)){   // stop at the wood: go as far as it can toward the pointer, then slide along each axis
-     const adv=(b0,h0,b1,h1)=>{if(poseOK(lastS,b1,h1))return [b1,h1];let lo=0,hi=1;for(let i=0;i<6;i++){const t=(lo+hi)/2;if(poseOK(lastS,b0+(b1-b0)*t,h0+(h1-h0)*t))lo=t;else hi=t;}return [Math.round((b0+(b1-b0)*lo)*10)/10,Math.round((h0+(h1-h0)*lo)*10)/10];};
-     let q=adv(cb,ch,nb,nh); if(!poseOK(lastS,q[0],q[1])) q=[cb,ch]; q=adv(q[0],q[1],nb,q[1]); if(!poseOK(lastS,q[0],q[1])) q=[cb,ch]; const q2=adv(q[0],q[1],q[0],nh); if(poseOK(lastS,q2[0],q2[1])) q=q2; nb=q[0]; nh=q[1];}
-   poseBeh=nb; poseH=nh; draw(lastS);});
- sv.addEventListener('pointerup',stop);sv.addEventListener('pointercancel',stop);}
+// Move the module from the two sliders. It goes as far toward the asked pose as the route allows, then slides along each axis; the sliders snap back to where it stopped.
+function movePose(nb,nh){
+  if(!lastS) return;
+  const cb=poseBeh, ch=poseH==null?lastS.H:poseH;
+  nb=Math.round(clamp(nb,-8,RULES.behBack)*10)/10; nh=Math.round(clamp(nh,lastS.win[0],lastS.win[1])*10)/10;
+  if(poseOK(lastS,cb,ch)&&!poseOK(lastS,nb,nh)){
+    const adv=(b0,h0,b1,h1)=>{if(poseOK(lastS,b1,h1))return [b1,h1];let lo=0,hi=1;for(let i=0;i<6;i++){const t=(lo+hi)/2;if(poseOK(lastS,b0+(b1-b0)*t,h0+(h1-h0)*t))lo=t;else hi=t;}return [Math.round((b0+(b1-b0)*lo)*10)/10,Math.round((h0+(h1-h0)*lo)*10)/10];};
+    let q=adv(cb,ch,nb,nh); if(!poseOK(lastS,q[0],q[1])) q=[cb,ch]; q=adv(q[0],q[1],nb,q[1]); if(!poseOK(lastS,q[0],q[1])) q=[cb,ch]; const q2=adv(q[0],q[1],q[0],nh); if(poseOK(lastS,q2[0],q2[1])) q=q2; nb=q[0]; nh=q[1];}
+  poseBeh=nb; poseH=nh; draw(lastS);
+}
+$('poseAct').addEventListener('input',e=>movePose(poseBeh,parseFloat(e.target.value)));
+$('poseInt').addEventListener('input',e=>movePose(parseFloat(e.target.value),poseH==null?lastS.H:poseH));
+for(const id of ['poseAct','poseInt']) $(id).addEventListener('change',()=>{if(lastS)sheet(lastS,lastV);});
 $('pt').innerHTML=Object.entries(PICKUPS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
 if(!$('ph').value) $('ph').value=PICKUPS.passive.h;
 $('pt').addEventListener('change',()=>{const v=PICKUPS[$('pt').value];if(v.h!=null)$('ph').value=v.h;else $('ph').focus();run();});
