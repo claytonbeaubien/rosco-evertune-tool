@@ -15,13 +15,13 @@ body{margin:0}
 :root{
   --bg:#111111; --panel:#1a1d21; --panel2:#22262b; --ink:#f2f4f5; --mute:#a0a8b0; --line:#343a42;
   --accent:#2CD5C4; --accent-ink:#0b2b28; --accent-soft:#163a37;
-  --ok:#2CD5C4; --ok-soft:#163a37; --warn:#f0b34e; --warn-soft:#3d2f14; --bad:#ff6b61; --bad-soft:#4a211e;
+  --ok:#2CD5C4; --ok-soft:#163a37; --warn:#f0b34e; --warn-soft:#3d2f14; --bad:#ff6b61; --bad-soft:#4a211e; --string:#b79cff;
   --wood:#3a3f46; --wood-line:#8a929b; --riser:#2CD5C4; --riser-line:#8ff0e6; --metal:#6b737a; --metal-line:#d0d6db;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   color-scheme:dark}
 /* Light theme: matches the Rosco custom string tool (white page, #e9ebef cards, teal underline, small uppercase labels). Dark stays the default brand look. */
 :root[data-theme="light"]{
-  --bg:#ffffff; --panel:#e9ebef; --panel2:#e9ebef; --ink:#111111; --mute:#667085; --line:#cfd2d7;
+  --string:#7650d6; --bg:#ffffff; --panel:#e9ebef; --panel2:#e9ebef; --ink:#111111; --mute:#667085; --line:#cfd2d7;
   --accent:#2cd5c4; --accent-ink:#0a3a36; --accent-soft:#d6f4f0; --accent-text:#159385;
   --ok:#159385; --ok-soft:#ddf3f0; --warn:#b27600; --warn-soft:#fbf1dc; --bad:#d64545; --bad-soft:#fbe3e3;
   --wood:#f4f1ec; --wood-line:#9a8d7a; --riser:#2cd5c4; --riser-line:#159385; --metal:#c6ccd2; --metal-line:#3b434c;
@@ -247,7 +247,7 @@ select{font-family:var(--sans)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
 .legend .lw::before{background:var(--wood)} .legend .lr::before{background:var(--riser)} .legend .lm::before{background:var(--metal)}
-.legend .lo::before{background:var(--ok-soft);border-color:var(--ok)} .legend .lt::before{background:var(--bad);height:2px;border:0;vertical-align:3px}
+.legend .lo::before{background:var(--ok-soft);border-color:var(--ok)} .legend .lt::before{background:var(--string);height:2px;border:0;vertical-align:3px}
 footer{font-size:12px;color:var(--mute);line-height:1.5}
 footer ul{margin:6px 0 0;padding-left:18px}
 @media (prefers-reduced-motion:no-preference){.v{transition:background .2s,border-color .2s}}
@@ -977,17 +977,17 @@ function draw(s){
   // scale line and string
   if(dimMark) g.push(dimMark);
   line(X0,62,X0,back+34,'var(--mute)','2 3');txt(X0+4,58,'scale line',{s:10});
-  const ty=y0-s.H*S;
+  const ty=y0-s.H*S, wound=(x1,x2)=>g.push(`<line x1="${x1}" y1="${ty}" x2="${x2}" y2="${ty}" stroke="var(--string,#7650d6)" stroke-width="2"/><line x1="${x1}" y1="${ty}" x2="${x2}" y2="${ty}" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1 1.8"/>`);   // drawn as a string: solid, with fine windings. Its own colour, because red means a problem everywhere else
   if($('showmod').checked){const ph=$('modphoto').checked, sp=mxf.pt(MOD.peak), be=mxf.pt(ph?MOD_PHOTO.ball:MOD.ball);   // the string breaks over the saddle, runs down the centre of the string tube and ends on its ball at the bottom of the lever
     let p2;   // photo: the tube's centreline carried up to the string line, which lands on the crown. Line art: over the crown to where its tube meets the saddle top.
     if(ph){const a=mxf.pt(MOD_PHOTO.tube), cx=a[0]+(be[0]-a[0])*(ty-a[1])/(be[1]-a[1]); p2=[[cx-4*S,ty],[cx,ty],be];}
     else p2=[sp,mxf.pt(MOD.wrap[1]),be];
-    line(mx(uL)-8,ty,p2[0][0],ty,'var(--bad)','6 3',1.5);
+    wound(mx(uL)-8,p2[0][0]);
     const un=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l,l];}, u1=un(p2[1],p2[0]), u2=un(p2[1],p2[2]), rr=Math.min(2.5*S,u1[2]*.9), f1=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);
-    g.push(`<path d="M${f1(p2[0])} L${f1([p2[1][0]+u1[0]*rr,p2[1][1]+u1[1]*rr])} Q${f1(p2[1])} ${f1([p2[1][0]+u2[0]*rr,p2[1][1]+u2[1]*rr])} L${f1(be)}" fill="none" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="3 2"/>`);   // smooth bend over the crown
-    g.push(`<circle cx="${be[0].toFixed(1)}" cy="${be[1].toFixed(1)}" r="${(1.5*S).toFixed(1)}" fill="var(--bad)" fill-opacity=".25" stroke="var(--bad)" stroke-width="1.2"/>`);}
-  else line(mx(uL)-8,ty,mx(uR)+8,ty,'var(--bad)','6 3',1.5);
-  txt(mx(uL)-6,ty-5,moved?`string ${r1(s.H)}, moved from ${r1(lastS?lastS.H:s.H)}`:`string ${r1(s.H)} @ ${r1(s.act)} action`,{s:11,c:'var(--bad)',w:500});
+    g.push(`<path d="M${f1(p2[0])} L${f1([p2[1][0]+u1[0]*rr,p2[1][1]+u1[1]*rr])} Q${f1(p2[1])} ${f1([p2[1][0]+u2[0]*rr,p2[1][1]+u2[1]*rr])} L${f1(be)}" fill="none" stroke="var(--string,#7650d6)" stroke-width="1.3" stroke-dasharray="3 2"/>`);   // smooth bend over the crown
+    g.push(`<circle cx="${be[0].toFixed(1)}" cy="${be[1].toFixed(1)}" r="${(1.5*S).toFixed(1)}" fill="var(--string,#7650d6)" fill-opacity=".25" stroke="var(--string,#7650d6)" stroke-width="1.2"/>`);}
+  else wound(mx(uL)-8,mx(uR)+8);
+  txt(mx(uL)-6,ty-5,moved?`string ${r1(s.H)}, moved from ${r1(lastS?lastS.H:s.H)}`:`string ${r1(s.H)} @ ${r1(s.act)} action`,{s:11,c:'var(--string,#7650d6)',w:500});
 
   // stack line under the section. The plan view is the bridge photo below the drawing now.
   const secBottom=back+Math.max(s.B,0)*S+(s.B>0?52:40);
