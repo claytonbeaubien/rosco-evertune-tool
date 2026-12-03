@@ -113,6 +113,10 @@ details.fold[open]>summary{margin-bottom:10px}
 .pose.act input{writing-mode:vertical-lr;direction:rtl;width:22px;height:170px}
 .pose.int{grid-column:1;grid-row:2;justify-self:end;margin-right:6%}
 .pose.int input{width:240px;max-width:50vw}
+.pose[hidden]{display:none}
+.pose.pk{grid-column:1;grid-row:2;justify-self:start;margin-left:6%}
+.pose.pk input{width:150px;max-width:40vw}
+@media (max-width:900px){.pose.pk{grid-row:3;justify-self:end;margin:0 6% 0 0}}
 #printMsg{display:none;margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid var(--bad);background:var(--bad-soft);color:var(--ink);font-size:13px}
 #printMsg.on{display:block}
 table.seq tr.phase td{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:14px;border-bottom:1px solid var(--accent)}
@@ -296,13 +300,16 @@ footer ul{margin:6px 0 0;padding-left:18px}
     <label class="req"><b>String height at bridge</b>
       <div class="row"><input type="number" id="h" step="0.1" min="5" max="19.5" placeholder="11"><span class="unit">mm</span></div>
       <span class="err" id="hErr"></span>
-      <span class="hint">Body top to string underside at the scale line, at the action set here.</span></label>
+      <span class="hint">Body top to string underside at the scale line, as the guitar sits today.</span></label>
+    <label><b>Action now, 12th fret</b>
+      <div class="row"><input type="number" id="act" step="0.1" min="0.5" max="4" value="1.6"><span class="unit">mm</span></div>
+      <span class="hint">As it measures today. 1/16" is 1.6.</span></label>
+    <label><b>Target action</b>
+      <div class="row"><input type="number" id="actT" step="0.1" min="0.5" max="4" value="1.6"><span class="unit">mm</span></div>
+      <span class="hint" id="actNote"></span></label>
     <label class="req"><b>Body thickness</b>
       <div class="row"><input type="number" id="t" step="0.1" min="30" max="70" placeholder="45"><span class="unit">mm</span></div>
       <span class="err" id="tErr"></span></label>
-    <label><b>Action at the 12th fret</b>
-      <div class="row"><input type="number" id="act" step="0.1" min="0.5" max="4" value="1.6"><span class="unit">mm</span></div>
-      <span class="hint">1/16" is 1.6.</span></label>
     <label class="req"><b>String spacing, E to e</b>
       <div class="row"><input type="number" id="sp" step="0.1" min="30" max="100" placeholder="52"><span class="unit">mm</span></div>
       <span class="err" id="spErr"></span>
@@ -342,6 +349,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
   <div class="drawwrap">
     <div class="drawing"><svg id="svg" viewBox="0 0 1000 560" role="img" aria-label="Side view of the body with F and G saddle windows"></svg></div>
     <label class="pose act" id="actWrap"><span>Action</span><i class="pe" id="actHi"></i><input type="range" id="poseAct" min="8.9" max="13.5" step="0.1" value="11" aria-label="Action: string height on the saddle"><i class="pe">0</i></label>
+    <label class="pose pk" id="pkWrap"><span>Pickup gap</span><i class="pe">1</i><input type="range" id="posePk" min="1" max="6" step="0.1" value="2.4" aria-label="Pickup top to string gap"><i class="pe">6 mm</i></label>
     <label class="pose int" id="intWrap"><span>Intonation</span><i class="pe">0</i><input type="range" id="poseInt" min="-4" max="13.5" step="0.1" value="7" aria-label="Intonation: saddle position"><i class="pe" id="intHi"></i></label>
   </div>
   <div class="legend"><span class="lw">Body section</span><span class="lr">Riser (Rosco part)</span><span class="lm">EverTune hardware</span><span class="lo">Saddle window, E strings</span><span class="lt">Target string height</span></div>
@@ -479,7 +487,7 @@ function recommend(H,n,bz){
 }
 const opt=id=>$(id).value===''?null:num(id);
 function calc(){
-  const n=parseInt($('strings').value,10), H=$('h').value===''?11:num('h'), T=$('t').value===''?45:num('t');   // blank = the faint example (11 / 45) so the drawing has something to show; flagged, never printed or saved
+  const n=parseInt($('strings').value,10), Hraw=$('h').value===''?11:num('h'), actNow=num('act'), actT=$('actT').value===''||num('actT')<=0?(actNow>0?actNow:1.6):num('actT'), corr=$('h').value===''||actNow<=0?0:2*(actNow-actT), H=Hraw-corr, T=$('t').value===''?45:num('t');   // blank = the faint example (11 / 45) so the drawing has something to show; flagged, never printed or saved
   const act=num('act'), sp=opt('sp'), bz=opt('bz'), pk=opt('pk'), pt=$('pt').value||'passive', ph=opt('ph'), pg=opt('pg')==null?RULES.pkGap:opt('pg');
   if(pick&&!BY_N[n].includes(pick)) pick=null;
   const rec=recommend(H,n,bz), recModel=rec.model==='none'?rec.fallback:rec.model;
@@ -507,7 +515,7 @@ function calc(){
   if(B>RULES.rearRiserMax&&!unH&&!unT) errs.b='Over 6 gets bulky on the back. Client approval.';
   if(spC==='bad') errs.sp=`${spd>0?'+':''}${r1(spd)} mm vs the ${M.name} (about ${r1(et)}). Outer strings move ${spd>0?'in':'out'} ${r1(Math.abs(spd)/2)} per side, past the ${spL[1]} mm limit. ${spd>0?'Check pole alignment and feel.':'Check where the outer strings land on the fretboard edges.'}`;
   const pa=H-pg, pd=ph==null?null:Math.max(0,ph-pa), gmax=ph==null?null:pk!=null&&pk<RULES.pkMin?RULES.roomNotch-ph:RULES.room-ph+RULES.modSlope*((pk==null?RULES.pkMin:pk)-RULES.pkMin);   // pickup top above the body follows the string; gmax = widest gap before the pickup bottom meets the module, lowest action, saddle forward
-  return {n,H,T,act,sp,bz,pk,pd,pt,ph,pa,pg,gmax,spL,finish:$('finish').value,hand:$('hand').value,job:$('job').value.trim(),client:$('client').value.trim(),guitar:$('guitar').value.trim(),oldb:$('oldb').value.trim(),model,M,fam,tele:!!M.tele,R,B,eff,rAutoVal,
+  return {n,H,Hraw,actT,corr,T,act,sp,bz,pk,pd,pt,ph,pa,pg,gmax,spL,finish:$('finish').value,hand:$('hand').value,job:$('job').value.trim(),client:$('client').value.trim(),guitar:$('guitar').value.trim(),oldb:$('oldb').value.trim(),model,M,fam,tele:!!M.tele,R,B,eff,rAutoVal,
     cut:bk.cut,shim:bk.shim,protrusion:bk.prot,rearNeeded:bk.prot>0.05,rearMin:bk.need,gateMin:bk.gate,
     stack,win,mid,errs,rec,recModel,recR,recB,recBk,et,spd,spC,gb};
 }
@@ -680,7 +688,7 @@ function sheet(s,vs){
   const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
   const done=id=>{const c=$(id);return c&&c.checked;};
   const name=`${s.M.name}${s.tele?(s.hand==='left'?', left-handed':', right-handed'):''}`;
-  const kv=[['Bridge',`${name}, ${FINISH[s.finish]}`],['Strings',s.n],['String height',`${r1(s.H)} mm @ ${r1(s.act)} action`],
+  const kv=[['Bridge',`${name}, ${FINISH[s.finish]}`],['Strings',s.n],['String height',`${r1(s.H)} mm @ ${r1(s.actT)} action`+(Math.abs(s.corr)>=.05?` (measured ${r1(s.Hraw)} @ ${r1(s.act)})`:'')],
     ['Body at the bridge',`${r1(s.T)} mm`],['Effective body',`${r2(s.eff)} mm`],['Stack',`${r1(s.stack)} mm (over 53)`],
     ['Old bridge',s.oldb||'-'],['Spacing E to e',s.sp==null?'-':`${r1(s.sp)} old, ${r1(s.et)} EverTune`],['Saddle window',`${r1(s.win[0])} to ${r1(s.win[1])} mm`]];
   if(s.fam==='G') kv.push(['Scale to bezel',s.bz==null?'not measured':`${r1(s.bz)} mm`]);
@@ -802,11 +810,12 @@ function drawModule(g,x){
   g.push(`<path d="M${MOD.pivot.map(p=>{const q=x.pt(p);return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')}Z" fill="none" stroke="var(--metal-line)" stroke-width="1" stroke-linejoin="round" opacity=".55"/>`);
 }
 function draw(s){
-  {const r=poseRange(s); poseBeh=clamp(poseBeh,r.b0,r.b1);}
+  const PR=poseRange(s);   // slider travel, looked up once, on the guitar as measured
+  {const r=PR; poseBeh=clamp(poseBeh,r.b0,r.b1);}
   const beh=poseBeh, moved=poseH!=null&&Math.abs(poseH-s.H)>.05;
-  if(moved){const r=poseRange(s), H=clamp(poseH,r.h0,r.h1); s={...s,H};}   // preview only: saddle moved inside its window. The pickup stays where the measured string put it
-  {const a=$('poseAct'),i=$('poseInt'),r=poseRange(s); a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; $('actHi').textContent=r1(r.h1-r.h0)+' mm'; $('intHi').textContent=r1(r.b1-r.b0)+' mm'; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
-  $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line${(r=>beh<=r.b0+.05?' (forward stop)':beh>=r.b1-.05?' (back stop)':'')(poseRange(s))} · string ${r1(s.H)}${moved?(s.H<=poseRange(s).h0+.05?' (lowest)':s.H>=poseRange(s).h1-.05?' (highest)':' (moved)'):''}`;
+  if(moved){const H=clamp(poseH,PR.h0,PR.h1); s={...s,H,pa:H-s.pg};}   // preview only: saddle moved inside its travel. The pickup follows the string at the gap that is set, so the action can be run down to see whether the pickup still clears the modules
+  {const a=$('poseAct'),i=$('poseInt'),r=PR; a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; $('posePk').value=clamp(s.pg,1,6); $('pkWrap').hidden=!!s.tele; $('actHi').textContent=r1(r.h1-r.h0)+' mm'; $('intHi').textContent=r1(r.b1-r.b0)+' mm'; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
+  $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line${(r=>beh<=r.b0+.05?' (forward stop)':beh>=r.b1-.05?' (back stop)':'')(PR)} · string ${r1(s.H)}${moved?(s.H<=PR.h0+.05?' (lowest)':s.H>=PR.h1-.05?' (highest)':' (moved)'):''}`;
   const callouts=$('callouts').checked, n=s.n;
   const S=5, W=callouts?1100:1010, X0=W-410; const mx=u=>X0-u*S;
   const g=[];
@@ -930,7 +939,7 @@ function draw(s){
     g.push(`<circle cx="${nut[0].toFixed(1)}" cy="${nut[1].toFixed(1)}" r="3.2" fill="var(--metal)" stroke="var(--metal-line)" stroke-width="1"/>`);
   }
   // window band just ahead of the saddle
-  const tr=poseRange(s), wt=[tr.h0,tr.h1], wy1=y0-wt[1]*S, wy2=y0-wt[0]*S;   // the box is the Action slider's travel on this guitar, so the string sits on its top edge with the slider at the top and on its bottom edge at the bottom
+  const tr=PR, wt=[tr.h0,tr.h1], wy1=y0-wt[1]*S, wy2=y0-wt[0]*S;   // the box is the Action slider's travel on this guitar, so the string sits on its top edge with the slider at the top and on its bottom edge at the bottom
   const brF=m==='F'?10.3:(s.M.long?20.2:13.7), bx=s.tele?3:pkEdge!=null&&pkEdge-brF>=6?(pkEdge+brF)/2-3:brF+1.5;   // centred between the pickup and the bridge's front edge when there is room;   // right edge of the box, mm ahead of the scale line: just ahead of the bridge's front edge (the Tele plate runs too far forward, so it stays put there)
   rect(mx(bx+6),wy1,6*S,wy2-wy1,'var(--ok-soft)','none',{op:.9}); line(mx(bx+6),wy1,mx(bx),wy1,'var(--ok)',null,1.3); line(mx(bx+6),wy2,mx(bx),wy2,'var(--ok)',null,1.3); line(mx(bx+6),(wy1+wy2)/2,mx(bx),(wy1+wy2)/2,'var(--ok)','3 2',1.3);   // no side lines: top, middle and bottom of the travel on a pale band
   txt(mx(bx+3),wy1-3,`max ${r1(wt[1])}`,{s:9,c:'var(--ok)',a:'middle'});txt(mx(bx+3),wy2+8.5,`min ${r1(wt[0])}`,{s:9,c:'var(--ok)',a:'middle'});   // centred on the window box; small and tight so the lower one clears the faceplate lip
@@ -986,7 +995,7 @@ function draw(s){
     g.push(`<path d="M${mx(uL)-8} ${ty} L${f1(p2[0])} L${f1([p2[1][0]+u1[0]*rr,p2[1][1]+u1[1]*rr])} Q${f1(p2[1])} ${f1([p2[1][0]+u2[0]*rr,p2[1][1]+u2[1]*rr])} L${f1(be)}" fill="none" stroke="var(--string,#7650d6)" stroke-width="1.5" stroke-dasharray="6 3"/>`);   // one line, one dash pattern, from the nut side over the crown and down the tube   // smooth bend over the crown
     g.push(`<circle cx="${be[0].toFixed(1)}" cy="${be[1].toFixed(1)}" r="${(1.5*S).toFixed(1)}" fill="var(--string,#7650d6)" fill-opacity=".25" stroke="var(--string,#7650d6)" stroke-width="1.2"/>`);}
   else wound(mx(uL)-8,mx(uR)+8);
-  txt(mx(uL)-6,ty-5,moved?`string ${r1(s.H)}, moved from ${r1(lastS?lastS.H:s.H)}`:`string ${r1(s.H)} @ ${r1(s.act)} action`,{s:11,c:'var(--string,#7650d6)',w:500});
+  txt(mx(uL)-6,ty-5,moved?`string ${r1(s.H)}, moved from ${r1(lastS?lastS.H:s.H)}`:`string ${r1(s.H)} @ ${r1(s.actT)} action`,{s:11,c:'var(--string,#7650d6)',w:500});
 
   // stack line under the section. The plan view is the bridge photo below the drawing now.
   const secBottom=back+Math.max(s.B,0)*S+(s.B>0?52:40);
@@ -1023,6 +1032,7 @@ function run(){const s=calc();
   $('bzWrap').style.display=s.fam==='G'?'':'none';
   const pkOn=s.fam==='F'&&!s.tele, puOn=pkOn||s.fam==='G'; $('pkWrap').style.display=pkOn?'':'none'; for(const k of ['ptWrap','phWrap','pgWrap']) $(k).style.display=puOn?'':'none';
   $('ptHint').textContent=PICKUPS[s.pt].src;
+  $('actNote').textContent=Math.abs(s.corr)<.05?'What it will be set to. 1.5 to 2.5 is usual; 1.6 is a clean low action.':`Measured at ${r1(s.act)}, target ${r1(s.actT)}: string height used is ${r1(s.H)}, not ${r1(s.Hraw)}. The bridge end moves twice what the 12th fret does.`;
   $('pgHint').textContent=s.gmax==null||s.fam==='G'?'Pickup top to the string. Usually 1 to 4.':`Pickup top to the string, usually 1 to 4. Room here: ${r1(Math.max(0,s.gmax))} before it touches the ${s.pk!=null&&s.pk<RULES.pkMin?'module notch':'modules'}.`;
   if($('printMsg').classList.contains('on')&&!missing(s).length) $('printMsg').classList.remove('on');
   // risers: auto buttons, locked where the bridge takes none
@@ -1056,7 +1066,7 @@ function paintTheme(){const l=document.documentElement.getAttribute('data-theme'
 $('theme').addEventListener('click',()=>{const n=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('rg-et-theme',n);}catch(e){}paintTheme();run();});
 paintTheme();
 $('modelNote').addEventListener('click',e=>{if(e.target.id==='backRec')reset();});
-['h','act','t','sp','bz','pk','pg','job','client','guitar','oldb'].forEach(id=>$(id).addEventListener('input',run));
+['h','act','actT','t','sp','bz','pk','pg','job','client','guitar','oldb'].forEach(id=>$(id).addEventListener('input',run));
 ['finish','hand','callouts','showmod','modphoto'].forEach(id=>$(id).addEventListener('change',run));
 $('h').addEventListener('input',()=>{poseH=null;});
 $('poseReset').addEventListener('click',()=>{poseBeh=POSE0;poseH=null;run();});
@@ -1095,6 +1105,7 @@ function fillPickups(want){   // only the pickups that exist for this string cou
 }
 fillPickups('passive');
 if(!$('ph').value) $('ph').value=PICKUPS.passive.h;
+$('posePk').addEventListener('input',()=>{$('pg').value=$('posePk').value; run();});   // the same number as the Pickup to string gap box, so the cards and the sheet follow it
 $('pt').addEventListener('change',()=>{const v=PICKUPS[$('pt').value];if(v.h!=null){$('ph').value=v.h; if(v.g!=null) $('pg').value=v.g;}else $('ph').focus();run();});   // a preset fills in its height and its starting gap
 $('ph').addEventListener('input',()=>{const v=PICKUPS[$('pt').value];if(v.h==null||parseFloat($('ph').value)!==v.h)$('pt').value='custom';run();});
 $('print').addEventListener('click',()=>{run();const m=missing(lastS),pm=$('printMsg');
@@ -1117,7 +1128,7 @@ function shareUrl(s){
   if(JOB_ID) q.set('job',JOB_ID); else if(s.job) q.set('job',s.job);
   if(JOB_ID&&s.job) q.set('jn',s.job);
   if(s.client) q.set('cl',s.client); if(s.guitar) q.set('gt',s.guitar); if(s.oldb) q.set('oldb',s.oldb);
-  q.set('n',s.n); if($('h').value!=='') q.set('h',r1(s.H)); if($('t').value!=='') q.set('t',r1(s.T)); q.set('act',r1(s.act));
+  q.set('n',s.n); if($('h').value!=='') q.set('h',r1(s.Hraw)); if(Math.abs(s.actT-s.act)>=.05) q.set('at',r1(s.actT)); if($('t').value!=='') q.set('t',r1(s.T)); q.set('act',r1(s.act));
   if(s.sp!=null) q.set('sp',r1(s.sp)); if(s.fam==='G'&&s.bz!=null) q.set('bz',r1(s.bz));
   if(s.fam==='F'&&!s.tele){if(s.pk!=null) q.set('pk',r1(s.pk)); q.set('pt',s.pt); if(s.ph!=null) q.set('ph',r1(s.ph)); q.set('pg',r1(s.pg));}
   q.set('bm',atModel(s)); q.set('bc',FINISH[s.finish]);
@@ -1134,7 +1145,7 @@ function planText(s,vs){
   L.push(`Saved ${new Date().toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'})}, Rosco EverTune Routing Tool v0.2`);
   L.push('');
   L.push('MEASURED');
-  L.push(`Strings ${s.n} | String height ${r1(s.H)} mm @ ${r1(s.act)} action | Body ${r1(s.T)} mm`);
+  L.push(`Strings ${s.n} | String height ${r1(s.H)} mm @ ${r1(s.actT)} action${Math.abs(s.corr)>=.05?` (measured ${r1(s.Hraw)} @ ${r1(s.act)})`:''} | Body ${r1(s.T)} mm`);
   L.push(`Spacing E-e ${s.sp==null?'not measured':r1(s.sp)+' old, '+r1(s.et)+' EverTune'}${s.fam==='G'?` | Scale to bezel ${s.bz==null?'not measured':r1(s.bz)+' mm'}`:''}${s.fam==='F'&&!s.tele?` | Scale to pickup ${s.pk==null?'not measured':r1(s.pk)+' mm'}, ${PICKUPS[s.pt].name.split(' (')[0]} ${s.ph==null?'?':r1(s.ph)} tall, gap ${r1(s.pg)}${s.gmax==null?'':', room to '+r1(Math.max(0,s.gmax))}`:''}`);
   L.push(`Stack ${r1(s.stack)} mm (needs over 53) | Saddle window ${r1(s.win[0])} to ${r1(s.win[1])} mm off the body top`);
   L.push('');
@@ -1191,8 +1202,9 @@ try{const q=new URLSearchParams(location.search), g=k=>q.get(k);
   const jv=(g('job')||'').trim();
   if(/^rec[A-Za-z0-9]{14}$/.test(jv)){JOB_ID=jv;$('job').value=g('jn')||'';}else if(jv) $('job').value=jv;
   if(JOB_ID) for(const k of ['h','t']) if(!q.has(k)||q.get(k)==='') $(k).value='';   // job mode: unmeasured stays blank, no demo numbers saved to a real job
-  for(const [ks,id] of [[['cl','client'],'client'],[['gt','guitar'],'guitar'],[['oldb'],'oldb'],[['h'],'h'],[['t'],'t'],[['act'],'act'],[['sp'],'sp'],[['bz'],'bz'],[['pk'],'pk'],[['pg'],'pg']]){
+  for(const [ks,id] of [[['cl','client'],'client'],[['gt','guitar'],'guitar'],[['oldb'],'oldb'],[['h'],'h'],[['t'],'t'],[['act'],'act'],[['at'],'actT'],[['sp'],'sp'],[['bz'],'bz'],[['pk'],'pk'],[['pg'],'pg']]){
     const k=ks.find(k=>q.has(k)&&q.get(k)!=='');if(k) $(id).value=g(k);}
+  if(!g('at')&&g('act')) $('actT').value=g('act');
   const nn=String(parseInt(g('n'),10)); if(['6','7','8'].includes(nn)) $('strings').value=nn;
   fillPickups(g('pt')&&PICKUPS[g('pt')]?g('pt'):null);
   if(g('pt')&&$('pt').value===g('pt')&&PICKUPS[g('pt')].h!=null){$('ph').value=PICKUPS[g('pt')].h; if(!g('pg')&&PICKUPS[g('pt')].g!=null) $('pg').value=PICKUPS[g('pt')].g;}
