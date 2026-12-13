@@ -114,6 +114,7 @@ details.fold[open]>summary{margin-bottom:10px}
 .pose.int{grid-column:1;grid-row:2;justify-self:end;margin-right:6%}
 .pose.int input{width:240px;max-width:50vw}
 .pose[hidden]{display:none}
+.fields .orlab{display:block;margin-top:8px}
 .pose.pk{grid-column:1;grid-row:2;justify-self:start;margin-left:6%}
 .pose.pk input{width:150px;max-width:40vw}
 @media (max-width:900px){.pose.pk{grid-row:3;justify-self:end;margin:0 6% 0 0}}
@@ -319,7 +320,9 @@ footer ul{margin:6px 0 0;padding-left:18px}
           <span class="hint">To the back edge of the bezel. 14 or less is G, over 14 is G Long.</span></label>
         <label id="pkWrap" class="req"><b>Scale line to bridge pickup</b>
           <div class="row"><input type="number" id="pk" step="0.1" min="0" max="80" placeholder="24"><span class="unit">mm</span></div>
-          <span class="hint">To the bridge-side edge of the pickup body, not the ring. 23.3 minimum, 24.3 clears everything.</span></label>
+          <b class="orlab">or bridge front to pickup</b>
+          <div class="row"><input type="number" id="pf" step="0.1" min="-11" max="70" placeholder="13.7" aria-label="Front of the EverTune bridge to the bridge pickup"><span class="unit">mm</span></div>
+          <span class="hint">Fill in either one, the other follows. To the bridge-side edge of the pickup body, not the ring. Minimum 23.3 (13 from the bridge front), 24.3 (14) clears everything.</span></label>
         <label id="ptWrap"><b>Bridge pickup</b>
           <select id="pt"></select>
           <span class="hint" id="ptHint"></span></label>
@@ -349,7 +352,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
   <div class="drawwrap">
     <div class="drawing"><svg id="svg" viewBox="0 0 1000 560" role="img" aria-label="Side view of the body with F and G saddle windows"></svg></div>
     <label class="pose act" id="actWrap"><span>Action</span><i class="pe" id="actHi"></i><input type="range" id="poseAct" min="8.9" max="13.5" step="0.1" value="11" aria-label="Action: string height on the saddle"><i class="pe">0</i></label>
-    <label class="pose pk" id="pkWrap"><span>Pickup gap</span><i class="pe">1</i><input type="range" id="posePk" min="1" max="6" step="0.1" value="2.4" aria-label="Pickup top to string gap"><i class="pe">6 mm</i></label>
+    <label class="pose pk" id="pkSlide"><span>Pickup gap</span><i class="pe">1</i><input type="range" id="posePk" min="1" max="6" step="0.1" value="2.4" aria-label="Pickup top to string gap"><i class="pe">6 mm</i></label>
     <label class="pose int" id="intWrap"><span>Intonation</span><i class="pe">0</i><input type="range" id="poseInt" min="-4" max="13.5" step="0.1" value="7" aria-label="Intonation: saddle position"><i class="pe" id="intHi"></i></label>
   </div>
   <div class="legend"><span class="lw">Body section</span><span class="lr">Riser (Rosco part)</span><span class="lm">EverTune hardware</span><span class="lo">Saddle window, E strings</span><span class="lt">Target string height</span></div>
@@ -402,6 +405,7 @@ const RULES={
  
   gCross:4.5,                              // RG: 6-string, F + riser up to this riser, G above it
   gLongAt:14, gFront:13.67, glFront:20.16, // ET: full scale length point to the back edge of the bridge pickup bezel, 0.55" (14) or less = G standard (EverTune G long vs standard). Frame fronts ahead of the scale line, ET001 G
+  fFront:10.3,                             // front edge of the F faceplate, mm ahead of the scale line. EverTune ET001 F&T Overall Dimensions: F MODEL FRONT .406 [10,3]
   pkMin:23.3, pkClear:24.3, pdClear:11, pdMax:18, notch:[7,11], // RG 2026-11-26: scale line to bridge pickup body edge (F front 10.3 + 13 / + 14); module depth below the body top past the notch, worst / best; notch depth high / low action
   webFront:2.0, webEnd:29.3,               // RG web relief (Clayton 2026-11-30): about 2 mm left at the bridge edge of the web, underside filed parallel with the modules (about 0.19 mm per mm) until it meets the 6.35 web, 29.3 ahead. EverTune's template chamfer is 1.8 at the edge to 6.35 at 19.1
   intLen:24,                               // intonation screw length drawn, mm (guess from Clayton's sketch, to measure)
@@ -814,7 +818,7 @@ function draw(s){
   {const r=PR; poseBeh=clamp(poseBeh,r.b0,r.b1);}
   const beh=poseBeh, moved=poseH!=null&&Math.abs(poseH-s.H)>.05;
   if(moved){const H=clamp(poseH,PR.h0,PR.h1); s={...s,H,pa:H-s.pg};}   // preview only: saddle moved inside its travel. The pickup follows the string at the gap that is set, so the action can be run down to see whether the pickup still clears the modules
-  {const a=$('poseAct'),i=$('poseInt'),r=PR; a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; $('posePk').value=clamp(s.pg,1,6); $('pkWrap').hidden=!!s.tele; $('actHi').textContent=r1(r.h1-r.h0)+' mm'; $('intHi').textContent=r1(r.b1-r.b0)+' mm'; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
+  {const a=$('poseAct'),i=$('poseInt'),r=PR; a.min=r.h0; a.max=r.h1; a.value=s.H; i.min=r.b0; i.max=r.b1; i.value=beh; $('posePk').value=clamp(s.pg,1,6); $('pkSlide').hidden=!!s.tele; $('actHi').textContent=r1(r.h1-r.h0)+' mm'; $('intHi').textContent=r1(r.b1-r.b0)+' mm'; const on=$('showmod').checked; $('actWrap').style.visibility=$('intWrap').style.visibility=on?'':'hidden';}
   $('sadV').textContent=`saddle ${beh>=0?r1(beh)+' behind':r1(-beh)+' ahead of'} the line${(r=>beh<=r.b0+.05?' (forward stop)':beh>=r.b1-.05?' (back stop)':'')(PR)} · string ${r1(s.H)}${moved?(s.H<=PR.h0+.05?' (lowest)':s.H>=PR.h1-.05?' (highest)':' (moved)'):''}`;
   const callouts=$('callouts').checked, n=s.n;
   const S=5, W=callouts?1100:1010, X0=W-410; const mx=u=>X0-u*S;
@@ -1105,6 +1109,10 @@ function fillPickups(want){   // only the pickups that exist for this string cou
 }
 fillPickups('passive');
 if(!$('ph').value) $('ph').value=PICKUPS.passive.h;
+// Pickup position from either datum: the scale line, or the front edge of the bridge (10.3 ahead of it). Typing in one fills in the other.
+const pkSync=from=>{const a=$(from), b=$(from==='pk'?'pf':'pk'), v=parseFloat(a.value); b.value=a.value===''||!isFinite(v)?'':String(Math.round((v+(from==='pk'?-1:1)*RULES.fFront)*10)/10);};
+$('pk').addEventListener('input',()=>pkSync('pk'));
+$('pf').addEventListener('input',()=>{pkSync('pf'); run();});
 $('posePk').addEventListener('input',()=>{$('pg').value=$('posePk').value; run();});   // the same number as the Pickup to string gap box, so the cards and the sheet follow it
 $('pt').addEventListener('change',()=>{const v=PICKUPS[$('pt').value];if(v.h!=null){$('ph').value=v.h; if(v.g!=null) $('pg').value=v.g;}else $('ph').focus();run();});   // a preset fills in its height and its starting gap
 $('ph').addEventListener('input',()=>{const v=PICKUPS[$('pt').value];if(v.h==null||parseFloat($('ph').value)!==v.h)$('pt').value='custom';run();});
@@ -1204,6 +1212,7 @@ try{const q=new URLSearchParams(location.search), g=k=>q.get(k);
   if(JOB_ID) for(const k of ['h','t']) if(!q.has(k)||q.get(k)==='') $(k).value='';   // job mode: unmeasured stays blank, no demo numbers saved to a real job
   for(const [ks,id] of [[['cl','client'],'client'],[['gt','guitar'],'guitar'],[['oldb'],'oldb'],[['h'],'h'],[['t'],'t'],[['act'],'act'],[['at'],'actT'],[['sp'],'sp'],[['bz'],'bz'],[['pk'],'pk'],[['pg'],'pg']]){
     const k=ks.find(k=>q.has(k)&&q.get(k)!=='');if(k) $(id).value=g(k);}
+  pkSync('pk');
   if(!g('at')&&g('act')) $('actT').value=g('act');
   const nn=String(parseInt(g('n'),10)); if(['6','7','8'].includes(nn)) $('strings').value=nn;
   fillPickups(g('pt')&&PICKUPS[g('pt')]?g('pt'):null);
